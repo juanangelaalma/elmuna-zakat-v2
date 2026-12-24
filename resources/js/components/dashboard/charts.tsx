@@ -57,6 +57,7 @@ const compact = new Intl.NumberFormat('id-ID', {
     maximumFractionDigits: 1,
 });
 const chartTabs = ['Pendapatan', 'Beras', 'Kategori'] as const;
+const yAxisWidth = 55;
 const shortDate = (date: string) =>
     format(parseISO(date), 'd MMM', { locale: id });
 const tooltipStyle = {
@@ -75,7 +76,7 @@ export function Trends({ data }: { data: Trend[] }) {
     const color = rice ? '#1fb696' : '#7651eb';
     const empty = !data.some((point) => point[key] > 0);
     return (
-        <section className="admin-panel min-w-0">
+        <section className="admin-panel min-w-0 overflow-x-clip">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-[17px] font-bold tracking-tight">
                     {rice ? 'Beras Terjual' : 'Tren Harian'}
@@ -149,7 +150,7 @@ export function Trends({ data }: { data: Trend[] }) {
                             axisLine={false}
                             tickLine={false}
                             tick={{ fill: 'var(--muted-foreground)' }}
-                            width={55}
+                            width={yAxisWidth}
                             tickFormatter={(value) =>
                                 rice
                                     ? `${compact.format(value)} kg`
@@ -159,7 +160,13 @@ export function Trends({ data }: { data: Trend[] }) {
                             ticks={empty ? [0] : undefined}
                         />
                         <Tooltip
-                            contentStyle={tooltipStyle}
+                            wrapperStyle={{
+                                maxWidth: `calc(100% - ${yAxisWidth}px)`,
+                            }}
+                            contentStyle={{
+                                ...tooltipStyle,
+                                whiteSpace: 'normal',
+                            }}
                             labelFormatter={(date) => shortDate(String(date))}
                             formatter={(value) =>
                                 rice
