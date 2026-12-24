@@ -1,4 +1,4 @@
-import { TrendingUp, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 
 interface OverviewCardProps {
     title: string;
@@ -9,44 +9,33 @@ interface OverviewCardProps {
     iconBg: string;
 }
 
-const OverviewCard = ({
+export function OverviewCard({
     title,
     value,
     subtitle,
     icon: Icon,
     gradient,
     iconBg,
-}: OverviewCardProps) => {
+}: OverviewCardProps) {
     return (
-        <div
-            className={`relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-gradient-to-br dark:border-sidebar-border ${gradient} p-6 shadow-sm transition-shadow hover:shadow-md`}
-        >
-            <div className="relative z-10 flex h-full flex-row gap-4">
-                <div className="flex items-start justify-between">
-                    <div
-                        className={`flex h-20 w-20 items-center justify-center rounded-xl ${iconBg} shadow-sm`}
-                    >
-                        <Icon className="h-10 w-10 text-white" />
-                    </div>
-                </div>
-
-                <div className="mt-0">
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                        {title}
-                    </p>
-                    <h3 className="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
-                        {value}
-                    </h3>
-                    {subtitle && (
-                        <p className="mt-2 flex items-center text-xs text-gray-500 dark:text-gray-400">
-                            <TrendingUp className="mr-1 h-3 w-3" />
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
+        <div className="admin-panel relative isolate overflow-hidden p-5">
+            <div
+                className={`absolute inset-0 -z-10 bg-gradient-to-bl opacity-30 ${gradient}`}
+            />
+            <div className="flex items-center gap-2 text-sm font-medium">
+                <span
+                    className={`grid size-8 shrink-0 place-items-center rounded-xl text-white ${iconBg}`}
+                >
+                    <Icon className="size-4" />
+                </span>
+                {title}
             </div>
+            <h3 className="mt-4 text-2xl font-bold tracking-tight wrap-anywhere">
+                {value}
+            </h3>
+            {subtitle && (
+                <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
+            )}
         </div>
     );
-};
-
-export { OverviewCard };
+}

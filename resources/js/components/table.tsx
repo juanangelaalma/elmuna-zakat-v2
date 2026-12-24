@@ -79,11 +79,11 @@ const Table = ({
 
     return (
         <div
-            className={`overflow-hidden bg-white shadow-sm sm:rounded-lg ${className}`}
+            className={`overflow-hidden bg-card ${className}`}
         >
             {/* Header dengan Search */}
             {(searchable || actions) && (
-                <div className="border-b border-gray-200 p-4 sm:p-6">
+                <div className="border-b border-border p-4 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         {searchable && (
                             <div className="relative max-w-md flex-1">
@@ -98,14 +98,14 @@ const Table = ({
                                         setSearchTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="block w-full rounded-md border border-gray-300 bg-white py-2 pr-10 pl-10 leading-5 placeholder-gray-500 transition focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm"
+                                    className="block w-full rounded-md border border-input bg-card py-2 pr-10 pl-10 leading-5 placeholder-gray-500 transition focus:border-ring focus:placeholder-gray-400 focus:ring-1 focus:ring-ring focus:outline-none sm:text-sm"
                                 />
                                 {searchTerm && (
                                     <button
                                         onClick={() => setSearchTerm('')}
                                         className="absolute inset-y-0 right-0 flex items-center pr-3"
                                     >
-                                        <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                                        <X className="h-5 w-5 text-gray-400 hover:text-muted-foreground" />
                                     </button>
                                 )}
                             </div>
@@ -124,7 +124,7 @@ const Table = ({
                 {loading ? (
                     <div className="flex items-center justify-center py-12">
                         <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
-                        <span className="ml-3 text-sm text-gray-600">
+                        <span className="ml-3 text-sm text-muted-foreground">
                             Memuat data...
                         </span>
                     </div>
@@ -144,16 +144,16 @@ const Table = ({
                                 d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"
                             />
                         </svg>
-                        <h3 className="mt-2 text-sm font-medium text-gray-900">
+                        <h3 className="mt-2 text-sm font-medium text-foreground">
                             {emptyMessage}
                         </h3>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Coba ubah filter pencarian Anda.
                         </p>
                     </div>
                 ) : (
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                    <table className="min-w-full divide-y divide-border">
+                        <thead className="bg-muted">
                             <tr>
                                 {columns.map((column) => (
                                     <th
@@ -162,10 +162,10 @@ const Table = ({
                                             column.sortable !== false &&
                                             handleSort(column.key)
                                         }
-                                        className={`px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase ${
+                                        className={`px-6 py-3 text-left text-xs font-semibold text-muted-foreground ${
                                             column.sortable !== false &&
                                             sortable
-                                                ? 'cursor-pointer select-none hover:bg-gray-100'
+                                                ? 'cursor-pointer select-none hover:bg-accent'
                                                 : ''
                                         }`}
                                     >
@@ -180,7 +180,7 @@ const Table = ({
                                                                     column.key &&
                                                                 sortConfig.direction ===
                                                                     'asc'
-                                                                    ? 'text-indigo-600'
+                                                                    ? 'text-primary'
                                                                     : 'text-gray-400'
                                                             }`}
                                                         />
@@ -190,7 +190,7 @@ const Table = ({
                                                                     column.key &&
                                                                 sortConfig.direction ===
                                                                     'desc'
-                                                                    ? 'text-indigo-600'
+                                                                    ? 'text-primary'
                                                                     : 'text-gray-400'
                                                             }`}
                                                         />
@@ -201,17 +201,17 @@ const Table = ({
                                 ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200 bg-white">
+                        <tbody className="divide-y divide-border bg-card">
                             {paginatedData.map((row, rowIndex) => (
                                 <tr
                                     key={rowIndex}
                                     onClick={() => onRowClick?.(row)}
-                                    className={`${onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''} transition-colors`}
+                                    className={`${onRowClick ? 'cursor-pointer hover:bg-accent/60' : ''} transition-colors`}
                                 >
                                     {columns.map((column) => (
                                         <td
                                             key={column.key}
-                                            className="px-6 py-4 text-sm whitespace-nowrap text-gray-900"
+                                            className="px-6 py-4 text-sm whitespace-nowrap text-foreground"
                                         >
                                             {column.render
                                                 ? column.render(
@@ -237,9 +237,9 @@ const Table = ({
 
             {/* Pagination */}
             {pagination && !loading && paginatedData.length > 0 && (
-                <div className="border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+                <div className="border-t border-border bg-card px-4 py-3 sm:px-6">
                     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                        <div className="text-sm text-gray-700">
+                        <div className="text-sm text-foreground">
                             Menampilkan{' '}
                             <span className="font-medium">
                                 {startIndex + 1}
@@ -264,7 +264,7 @@ const Table = ({
                                     handlePageChange(currentPage - 1)
                                 }
                                 disabled={currentPage === 1}
-                                className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="relative inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Sebelumnya
                             </button>
@@ -294,8 +294,8 @@ const Table = ({
                                                 }
                                                 className={`relative inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                                                     currentPage === pageNum
-                                                        ? 'z-10 border-indigo-500 bg-indigo-50 text-indigo-600'
-                                                        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                                                        ? 'z-10 border-ring bg-accent text-primary'
+                                                        : 'border-input bg-card text-foreground hover:bg-accent/60'
                                                 }`}
                                             >
                                                 {pageNum}
@@ -310,7 +310,7 @@ const Table = ({
                                     handlePageChange(currentPage + 1)
                                 }
                                 disabled={currentPage === totalPages}
-                                className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="relative inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Selanjutnya
                             </button>
