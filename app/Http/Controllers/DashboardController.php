@@ -10,9 +10,7 @@ use App\Models\Rice;
 use App\Models\Donation;
 use App\Models\Fidyah;
 use App\Models\Wealth;
-use App\Models\PurchaseRiceAllocation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -20,11 +18,13 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->format('Y-m-d'));
-        $endDate = $request->input('end_date', $startDate);
+        $today = Carbon::today();
+        $startDate = $request->input('start_date', $today->copy()->subDays(6)->toDateString());
+        $endDate = $request->input('end_date', $request->has('start_date') ? $startDate : $today->toDateString());
 
         $data = [
             'filters' => [
+                'today' => $today->toDateString(),
                 'start_date' => $startDate,
                 'end_date' => $endDate,
             ],
@@ -148,35 +148,35 @@ class DashboardController extends Controller
 
     private function getDailyTrends($startDate, $endDate)
     {
-        $dates = [];
-        $current = Carbon::parse($startDate);
-        $end = Carbon::parse($endDate);
-
-        while ($current <= $end) {
-            $dates[] = $current->format('Y-m-d');
-            $current->addDay();
-        }
+        $totals = Transaction::query()
+            ->join('transaction_details as details', 'details.transaction_id', '=', 'transactions.id')
+            ->whereNull('details.deleted_at')
+            ->leftJoin('rice_sales', 'rice_sales.transaction_detail_id', '=', 'details.id')
+            ->leftJoin('wealths', 'wealths.transaction_detail_id', '=', 'details.id')
+            ->leftJoin('donations', 'donations.transaction_detail_id', '=', 'details.id')
+            ->leftJoin('fidyahs', 'fidyahs.transaction_detail_id', '=', 'details.id')
+            ->whereBetween('transactions.date', [$startDate, $endDate])
+            ->groupBy('transactions.date')
+            ->selectRaw('transactions.date, SUM(rice_sales.amount) as rice_sales_amount,
+                SUM(rice_sales.quantity) as rice_sales_quantity, SUM(wealths.amount) as zakat_mall,
+                SUM(donations.amount) as infaq, SUM(fidyahs.amount) as fidyah')
+            ->get()
+            ->keyBy('date');
 
         $dailyData = [];
-        foreach ($dates as $date) {
-            $nextDate = Carbon::parse($date)->addDay()->format('Y-m-d');
-
-            $riceSales = RiceSale::whereHas('transactionDetail.transaction', function ($query) use ($date, $nextDate) {
-                    $query->whereBetween('date', [$date, $nextDate]);
-                })
-                ->selectRaw('SUM(amount) as amount, SUM(quantity) as quantity')
-                ->first();
-
-            $income = $this->getIncomeSummary($date, $date);
-
+        $end = Carbon::parse($endDate);
+        for ($day = Carbon::parse($startDate); $day <= $end; $day->addDay()) {
+            $date = $day->toDateString();
+            $row = $totals->get($date);
             $dailyData[] = [
                 'date' => $date,
-                'rice_sales_amount' => $riceSales->amount ?? 0,
-                'rice_sales_quantity' => $riceSales->quantity ?? 0,
-                'zakat_mall' => $income['zakat_mall'],
-                'infaq' => $income['infaq'],
-                'fidyah' => $income['fidyah'],
-                'total_income' => $income['total'],
+                'rice_sales_amount' => (float) ($row->rice_sales_amount ?? 0),
+                'rice_sales_quantity' => (float) ($row->rice_sales_quantity ?? 0),
+                'zakat_mall' => (float) ($row->zakat_mall ?? 0),
+                'infaq' => (float) ($row->infaq ?? 0),
+                'fidyah' => (float) ($row->fidyah ?? 0),
+                'total_income' => ($row->rice_sales_amount ?? 0) + ($row->zakat_mall ?? 0)
+                    + ($row->infaq ?? 0) + ($row->fidyah ?? 0),
             ];
         }
 

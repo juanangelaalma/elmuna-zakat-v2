@@ -12,15 +12,12 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <AppContent variant="sidebar" className="overflow-x-hidden">
+            <AppContent variant="sidebar" className="admin-main min-w-0">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {children}
-                <p className="text-center text-xs text-gray-400 dark:text-gray-600 italic py-3 pb-5">
-                    Built with{' '}
-                    <span className="text-red-400 not-italic">❤</span>
-                    {' '}by{' '}
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 not-italic">Remas El Muna</span>
-                </p>
+                <footer className="mt-auto py-5 text-center text-xs text-muted-foreground">
+                    ElMuza · Remas El Muna
+                </footer>
             </AppContent>
         </AppShell>
     );
