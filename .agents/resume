@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+[ -f .env ] || cp -- .env.example .env
+[ -f database/database.sqlite ] || touch database/database.sqlite
+
+if [ -f vendor/autoload.php ] && command -v php >/dev/null 2>&1; then
+    if ! grep -q '^APP_KEY=base64:' .env; then
+        php artisan key:generate --ansi --no-interaction >/dev/null
+    fi
+    php artisan migrate --force --no-interaction >/dev/null
+fi

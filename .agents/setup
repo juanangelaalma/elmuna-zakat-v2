@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+run_step() {
+    local label="$1"
+    shift
+    local start_ts
+    start_ts="$(date +%s)"
+    echo "==> ${label}"
+    "$@"
+    local elapsed=$(( $(date +%s) - start_ts ))
+    echo "    done (${elapsed}s)"
+}
+
+install_system_packages() {
+    local required_packages=(
+        php8.4-cli
+        php8.4-sqlite3
+        php8.4-xml
+        php8.4-mbstring
+        php8.4-curl
+        php8.4-zip
+        php8.4-gd
+        php8.4-bcmath
+        php8.4-intl
+        composer
+        sqlite3
+    )
+
+    local missing_packages=()
+    local pkg
+    for pkg in "${required_packages[@]}"; do
+        if ! dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -qx 'install ok installed'; then
+            missing_packages+=("$pkg")
+        fi
+    done
+
+    if (( ${#missing_packages[@]} == 0 )); then
+        echo "    system packages already installed"
+        return 0
+    fi
+
+    sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing_packages[@]}"
+}
+
+prepare_env_and_sqlite() {
+    [ -f .env ] || cp -- .env.example .env
+    [ -f database/database.sqlite ] || touch database/database.sqlite
+}
+
+install_php_dependencies() {
+    composer install --no-interaction --prefer-dist --no-progress
+}
+
+prepare_laravel_app() {
+    if ! grep -q '^APP_KEY=base64:' .env; then
+        php artisan key:generate --ansi --no-interaction
+    fi
+
+    php artisan migrate --force --no-interaction
+    php artisan db:seed --force --no-interaction
+}
+
+install_node_dependencies() {
+    local marker="node_modules/.amp-lock.sha256"
+    local current_hash
+    current_hash="$(sha256sum package-lock.json | awk '{print $1}')"
+
+    if [ -d node_modules ] && [ -f "$marker" ] && [ "$(cat "$marker")" = "$current_hash" ]; then
+        echo "    node_modules matches package-lock.json"
+        return 0
+    fi
+
+    npm ci --no-audit --no-fund
+    printf '%s\n' "$current_hash" > "$marker"
+}
+
+compute_frontend_fingerprint() {
+    {
+        sha256sum package-lock.json vite.config.ts
+        find resources routes \
+            \( -path 'resources/js/actions' -o -path 'resources/js/routes' -o -path 'resources/js/wayfinder' \) -prune \
+            -o -type f -print0 | sort -z | xargs -0 sha256sum
+    } | sha256sum | awk '{print $1}'
+}
+
+build_frontend_assets() {
+    local marker="public/build/.amp-build.sha256"
+    local current_hash
+    current_hash="$(compute_frontend_fingerprint)"
+
+    if [ -f public/build/manifest.json ] && [ -f "$marker" ] && [ "$(cat "$marker")" = "$current_hash" ]; then
+        echo "    public/build matches current frontend sources"
+        return 0
+    fi
+
+    npm run build
+    printf '%s\n' "$current_hash" > "$marker"
+}
+
+run_step "Checking system packages (PHP 8.4, extensions, Composer, SQLite)" install_system_packages
+run_step "Preparing .env and SQLite database" prepare_env_and_sqlite
+run_step "Installing Composer dependencies" install_php_dependencies
+run_step "Running Laravel key, migrations, and idempotent seed" prepare_laravel_app
+run_step "Installing Node dependencies" install_node_dependencies
+run_step "Building Vite frontend assets" build_frontend_assets
