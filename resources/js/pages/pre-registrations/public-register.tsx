@@ -1,12 +1,5 @@
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -24,20 +17,22 @@ import {
 } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import {
+    AlertTriangle,
     ArrowRight,
-    Calculator,
-    CheckCircle2,
+    Check,
+    ChevronDown,
+    ChevronUp,
     Heart,
-    Info,
+    MapPin,
     Minus,
-    Package,
+    Phone,
     Plus,
     QrCode,
     Search,
-    ShieldCheck,
     ShoppingBag,
     Sparkles,
     Trash2,
+    User,
     Users,
     Utensils,
     Wallet,
@@ -74,6 +69,8 @@ interface RegisterFormData {
     }>;
 }
 
+const QUICK_FAMILY_COUNTS = [1, 2, 3, 4, 5];
+
 export default function PublicRegister() {
     const { calculator, auth } = usePage<
         SharedData & { calculator: PreRegistrationCalculatorConfig }
@@ -84,6 +81,7 @@ export default function PublicRegister() {
     const [additionalItems, setAdditionalItems] = useState<
         AdditionalItemDraft[]
     >([]);
+    const [showMemberNames, setShowMemberNames] = useState(false);
     const [headNameEditedFirstMember, setHeadNameEditedFirstMember] =
         useState(false);
 
@@ -120,6 +118,15 @@ export default function PublicRegister() {
             ? (selectedRiceOption?.price_per_person ??
               calculator.defaults.rice_sales_amount)
             : 0;
+
+    const lowestOptionPrice = useMemo(() => {
+        if (calculator.rice_options.length === 0) {
+            return calculator.defaults.rice_sales_amount;
+        }
+        return Math.min(
+            ...calculator.rice_options.map((o) => o.price_per_person),
+        );
+    }, [calculator.rice_options, calculator.defaults.rice_sales_amount]);
 
     const fitrahTotalKg = Number((data.family_count * perPersonKg).toFixed(2));
     const fitrahTotalMoney = data.family_count * perPersonPrice;
@@ -278,26 +285,22 @@ export default function PublicRegister() {
         <>
             <Head title="Pra-Pendaftaran Zakat Ramadan 1448 H" />
             <div className="public-zakat min-h-screen bg-background text-foreground">
-                <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(247,107,19,0.14),transparent_70%)]" />
+                <div className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(247,107,19,0.12),transparent_70%)]" />
 
-                {/* Public Top Bar */}
                 <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+                    <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
                         <Link href="/" className="flex items-center gap-2">
                             <AppLogo />
                         </Link>
-                        <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex items-center gap-2">
                             <Link href="/daftar-zakat/cek-status">
                                 <Button
                                     variant="outline"
                                     size="sm"
                                     className="gap-1.5 rounded-xl"
                                 >
-                                    <Search className="h-4 w-4" />
-                                    <span className="hidden sm:inline">
-                                        Cek Status
-                                    </span>
-                                    <span className="sm:hidden">Status</span>
+                                    <Search className="h-3.5 w-3.5" />
+                                    Cek Status
                                 </Button>
                             </Link>
                             <Link href="/zakat-live">
@@ -316,7 +319,7 @@ export default function PublicRegister() {
                                         size="sm"
                                         className="rounded-xl"
                                     >
-                                        Panel Amil
+                                        Amil
                                     </Button>
                                 </Link>
                             )}
@@ -324,306 +327,274 @@ export default function PublicRegister() {
                     </div>
                 </header>
 
-                <main className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-                    {/* Hero Intro */}
-                    <div className="mb-8 max-w-3xl space-y-3">
-                        <div className="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-foreground">
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>Ramadan 1448 H • Masjid Al Munawwar</span>
+                <main className="relative mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:py-9">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-1.5">
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+                                <Sparkles className="h-3.5 w-3.5" />
+                                <span>Ramadan 1448 H • Masjid Al Munawwar</span>
+                            </div>
+                            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                                Pra-Pendaftaran Zakat
+                            </h1>
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                            Pra-Pendaftaran &amp; Kalkulator Zakat Fitrah
-                        </h1>
-                        <p className="text-base text-muted-foreground">
-                            Hitung zakat keluarga Anda dari rumah tanpa perlu
-                            membuat akun. Dapatkan kode &amp; QR untuk
-                            mempercepat pelayanan di meja Amil Masjid Al
-                            Munawwar.
-                        </p>
                     </div>
 
                     <form
                         onSubmit={submit}
                         className="grid items-start gap-6 lg:grid-cols-12"
                     >
-                        {/* Left Column: Calculator + Optional Items + Muzakki Form */}
-                        <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-                            {/* Step 1: Zakat Fitrah Calculator */}
-                            <Card className="rounded-2xl border-border shadow-xs">
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2 text-lg">
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-                                            1
-                                        </span>
-                                        <Calculator className="h-5 w-5 text-primary" />
-                                        Kalkulator Zakat Fitrah
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Pilih metode penunaian zakat fitrah,
-                                        jenis beras yang tersedia, dan jumlah
-                                        anggota keluarga.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    {/* Fitrah Method Toggle */}
-                                    <div className="space-y-2.5">
-                                        <Label>Metode Zakat Fitrah</Label>
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setData(
-                                                        'fitrah_method',
-                                                        RICE_SALES_ID,
-                                                    )
-                                                }
-                                                className={`flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-all ${
-                                                    data.fitrah_method ===
-                                                    RICE_SALES_ID
-                                                        ? 'border-primary bg-accent/60 shadow-xs'
-                                                        : 'border-border bg-card hover:border-primary/40'
-                                                }`}
-                                            >
-                                                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                                                    <ShoppingBag className="h-5 w-5" />
-                                                </div>
-                                                <div className="space-y-0.5">
-                                                    <div className="font-semibold">
-                                                        Beli Beras di Masjid
-                                                    </div>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Bayar tunai di meja
-                                                        Amil, beras zakat
-                                                        disiapkan dari stok
-                                                        masjid.
-                                                    </p>
-                                                </div>
-                                            </button>
+                        {/* Main Interactive Flow */}
+                        <div className="space-y-5 lg:col-span-7">
+                            {/* Section 1: Fitrah Selection */}
+                            <section className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+                                {/* Method Segmented Cards */}
+                                <div className="grid grid-cols-2 gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setData(
+                                                'fitrah_method',
+                                                RICE_SALES_ID,
+                                            )
+                                        }
+                                        className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-all ${
+                                            data.fitrah_method === RICE_SALES_ID
+                                                ? 'border-primary bg-accent/60'
+                                                : 'border-border bg-background/50 hover:border-primary/40'
+                                        }`}
+                                    >
+                                        <div
+                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                                data.fitrah_method ===
+                                                RICE_SALES_ID
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-muted text-muted-foreground'
+                                            }`}
+                                        >
+                                            <ShoppingBag className="h-5 w-5" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="text-sm font-semibold">
+                                                Beli Beras
+                                            </div>
+                                            <div className="truncate text-xs text-muted-foreground tabular-nums">
+                                                {formatCurrency(
+                                                    lowestOptionPrice,
+                                                )}
+                                                /jiwa
+                                            </div>
+                                        </div>
+                                    </button>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setData(
-                                                        'fitrah_method',
-                                                        ZAKAT_RICE_ID,
-                                                    )
-                                                }
-                                                className={`flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-all ${
-                                                    data.fitrah_method ===
-                                                    ZAKAT_RICE_ID
-                                                        ? 'border-primary bg-accent/60 shadow-xs'
-                                                        : 'border-border bg-card hover:border-primary/40'
-                                                }`}
-                                            >
-                                                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                                                    <Wheat className="h-5 w-5" />
-                                                </div>
-                                                <div className="space-y-0.5">
-                                                    <div className="font-semibold">
-                                                        Bawa Beras Sendiri
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setData(
+                                                'fitrah_method',
+                                                ZAKAT_RICE_ID,
+                                            )
+                                        }
+                                        className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-all ${
+                                            data.fitrah_method === ZAKAT_RICE_ID
+                                                ? 'border-primary bg-accent/60'
+                                                : 'border-border bg-background/50 hover:border-primary/40'
+                                        }`}
+                                    >
+                                        <div
+                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                                data.fitrah_method ===
+                                                ZAKAT_RICE_ID
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-muted text-muted-foreground'
+                                            }`}
+                                        >
+                                            <Wheat className="h-5 w-5" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="text-sm font-semibold">
+                                                Bawa Beras
+                                            </div>
+                                            <div className="truncate text-xs text-muted-foreground tabular-nums">
+                                                {
+                                                    calculator.defaults
+                                                        .rice_quantity
+                                                }{' '}
+                                                {calculator.defaults.unit}/jiwa
+                                            </div>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                {/* Rice Options */}
+                                {data.fitrah_method === RICE_SALES_ID && (
+                                    <div className="space-y-2.5">
+                                        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+                                            <span>Pilih Beras</span>
+                                            {calculator.total_visible_stock_kg >
+                                                0 && (
+                                                <span className="tabular-nums">
+                                                    Stok{' '}
+                                                    {
+                                                        calculator.total_visible_stock_kg
+                                                    }{' '}
+                                                    kg
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {calculator.rice_options.length > 0 ? (
+                                            <div className="grid gap-2.5 sm:grid-cols-2">
+                                                {calculator.rice_options.map(
+                                                    (option) => {
+                                                        const isSelected =
+                                                            data.rice_item_id ===
+                                                            option.rice_item_id;
+                                                        return (
+                                                            <button
+                                                                key={
+                                                                    option.rice_item_id
+                                                                }
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setData(
+                                                                        'rice_item_id',
+                                                                        option.rice_item_id,
+                                                                    )
+                                                                }
+                                                                className={`relative rounded-xl border-2 p-3.5 text-left transition-all ${
+                                                                    isSelected
+                                                                        ? 'border-primary bg-accent/45'
+                                                                        : 'border-border bg-card hover:border-primary/40'
+                                                                }`}
+                                                            >
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <span className="text-sm font-semibold">
+                                                                        {
+                                                                            option.name
+                                                                        }
+                                                                    </span>
+                                                                    {isSelected && (
+                                                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                                                            <Check className="h-3 w-3" />
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <div className="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
+                                                                    <span className="text-lg font-bold text-primary">
+                                                                        {formatCurrency(
+                                                                            option.price_per_person,
+                                                                        )}
+                                                                    </span>
+                                                                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                                                        {
+                                                                            option.available_kg
+                                                                        }{' '}
+                                                                        {
+                                                                            option.unit
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                                <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                                                                    {
+                                                                        option.kg_per_person
+                                                                    }{' '}
+                                                                    {
+                                                                        option.unit
+                                                                    }
+                                                                    /jiwa ·{' '}
+                                                                    {formatCurrency(
+                                                                        option.price_per_kg,
+                                                                    )}
+                                                                    /
+                                                                    {
+                                                                        option.unit
+                                                                    }
+                                                                </div>
+                                                            </button>
+                                                        );
+                                                    },
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3">
+                                                <div>
+                                                    <div className="text-sm font-semibold">
+                                                        Paket Standar Masjid
                                                     </div>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Menyerahkan beras
-                                                        sebesar{' '}
+                                                    <div className="text-xs text-muted-foreground tabular-nums">
                                                         {
                                                             calculator.defaults
-                                                                .rice_quantity
+                                                                .rice_sales_quantity
                                                         }{' '}
                                                         {
                                                             calculator.defaults
                                                                 .unit
                                                         }
-                                                        /jiwa langsung ke
-                                                        masjid.
-                                                    </p>
-                                                </div>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {/* Rice Options (when buying rice) */}
-                                    {data.fitrah_method === RICE_SALES_ID && (
-                                        <div className="space-y-2.5">
-                                            <div className="flex items-center justify-between">
-                                                <Label>
-                                                    Pilihan Beras Tersedia di
-                                                    Masjid
-                                                </Label>
-                                                {calculator.total_visible_stock_kg >
-                                                    0 && (
-                                                    <span className="text-xs font-medium text-muted-foreground">
-                                                        Stok publik:{' '}
-                                                        {
-                                                            calculator.total_visible_stock_kg
-                                                        }{' '}
-                                                        kg
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            {calculator.rice_options.length >
-                                            0 ? (
-                                                <div className="grid gap-3 sm:grid-cols-2">
-                                                    {calculator.rice_options.map(
-                                                        (option) => {
-                                                            const isSelected =
-                                                                data.rice_item_id ===
-                                                                option.rice_item_id;
-                                                            return (
-                                                                <button
-                                                                    key={
-                                                                        option.rice_item_id
-                                                                    }
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        setData(
-                                                                            'rice_item_id',
-                                                                            option.rice_item_id,
-                                                                        )
-                                                                    }
-                                                                    className={`rounded-xl border-2 p-3.5 text-left transition-all ${
-                                                                        isSelected
-                                                                            ? 'border-primary bg-accent/50'
-                                                                            : 'border-border bg-card hover:border-primary/40'
-                                                                    }`}
-                                                                >
-                                                                    <div className="flex items-start justify-between gap-2">
-                                                                        <div className="font-semibold">
-                                                                            {
-                                                                                option.name
-                                                                            }
-                                                                        </div>
-                                                                        {isSelected && (
-                                                                            <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-                                                                        )}
-                                                                    </div>
-                                                                    <div className="mt-1.5 text-lg font-bold text-primary">
-                                                                        {formatCurrency(
-                                                                            option.price_per_person,
-                                                                        )}
-                                                                        <span className="text-xs font-normal text-muted-foreground">
-                                                                            {' '}
-                                                                            /
-                                                                            jiwa
-                                                                            (
-                                                                            {
-                                                                                option.kg_per_person
-                                                                            }{' '}
-                                                                            {
-                                                                                option.unit
-                                                                            }
-                                                                            )
-                                                                        </span>
-                                                                    </div>
-                                                                    <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                                                                        <span>
-                                                                            {formatCurrency(
-                                                                                option.price_per_kg,
-                                                                            )}
-                                                                            /
-                                                                            {
-                                                                                option.unit
-                                                                            }
-                                                                        </span>
-                                                                        <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
-                                                                            Tersedia{' '}
-                                                                            {
-                                                                                option.available_kg
-                                                                            }{' '}
-                                                                            {
-                                                                                option.unit
-                                                                            }
-                                                                        </span>
-                                                                    </div>
-                                                                </button>
-                                                            );
-                                                        },
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="rounded-xl border border-border bg-muted/40 p-4">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <div>
-                                                            <p className="font-semibold">
-                                                                Paket Beras
-                                                                Standar Masjid
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                Takaran{' '}
-                                                                {
-                                                                    calculator
-                                                                        .defaults
-                                                                        .rice_sales_quantity
-                                                                }{' '}
-                                                                {
-                                                                    calculator
-                                                                        .defaults
-                                                                        .unit
-                                                                }{' '}
-                                                                per jiwa (sesuai
-                                                                ketetapan UPZ
-                                                                masjid).
-                                                            </p>
-                                                        </div>
-                                                        <div className="text-right font-bold text-primary">
-                                                            {formatCurrency(
-                                                                calculator
-                                                                    .defaults
-                                                                    .rice_sales_amount,
-                                                            )}
-                                                            <div className="text-xs font-normal text-muted-foreground">
-                                                                / jiwa
-                                                            </div>
-                                                        </div>
+                                                        /jiwa
                                                     </div>
                                                 </div>
-                                            )}
-
-                                            {stockWarning && (
-                                                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
-                                                    <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                                                    <span>
-                                                        Kebutuhan{' '}
-                                                        <strong>
-                                                            {
-                                                                totalPurchaseRiceKg
-                                                            }{' '}
-                                                            kg
-                                                        </strong>{' '}
-                                                        melebihi stok publik
-                                                        saat ini (
-                                                        {
-                                                            selectedRiceOption?.available_kg
-                                                        }{' '}
-                                                        kg). Anda tetap bisa
-                                                        pra-daftar; amil akan
-                                                        mengonfirmasi
-                                                        ketersediaan saat
-                                                        kedatangan.
-                                                    </span>
+                                                <div className="text-base font-bold text-primary tabular-nums">
+                                                    {formatCurrency(
+                                                        calculator.defaults
+                                                            .rice_sales_amount,
+                                                    )}
                                                 </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {/* Family Size Stepper */}
-                                    <div className="space-y-3">
-                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <div>
-                                                <Label
-                                                    htmlFor="family_count"
-                                                    className="flex items-center gap-1.5"
-                                                >
-                                                    <Users className="h-4 w-4 text-primary" />
-                                                    Jumlah Jiwa (Anggota
-                                                    Keluarga)
-                                                </Label>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Termasuk kepala keluarga dan
-                                                    tanggungan yang dizakati.
-                                                </p>
                                             </div>
-                                            <div className="flex items-center gap-2">
+                                        )}
+
+                                        {stockWarning && (
+                                            <div className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+                                                <AlertTriangle className="h-4 w-4 shrink-0" />
+                                                <span>
+                                                    Stok tersisa{' '}
+                                                    {
+                                                        selectedRiceOption?.available_kg
+                                                    }{' '}
+                                                    kg (butuh{' '}
+                                                    {totalPurchaseRiceKg} kg)
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {/* Family Size */}
+                                <div className="space-y-3 border-t border-border/70 pt-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        <Label
+                                            htmlFor="family_count"
+                                            className="flex items-center gap-2 text-sm font-semibold"
+                                        >
+                                            <Users className="h-4 w-4 text-primary" />
+                                            Jumlah Jiwa
+                                        </Label>
+
+                                        <div className="flex items-center gap-2">
+                                            <div className="hidden items-center gap-1 sm:flex">
+                                                {QUICK_FAMILY_COUNTS.map(
+                                                    (n) => (
+                                                        <button
+                                                            key={n}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                updateFamilyCount(
+                                                                    n,
+                                                                )
+                                                            }
+                                                            className={`h-8 w-8 rounded-lg text-xs font-semibold tabular-nums transition-colors ${
+                                                                data.family_count ===
+                                                                n
+                                                                    ? 'bg-primary text-primary-foreground'
+                                                                    : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                                            }`}
+                                                        >
+                                                            {n}
+                                                        </button>
+                                                    ),
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
                                                 <Button
                                                     type="button"
                                                     variant="outline"
@@ -638,6 +609,7 @@ export default function PublicRegister() {
                                                         data.family_count <= 1
                                                     }
                                                     aria-label="Kurangi jumlah jiwa"
+                                                    className="h-9 w-9 rounded-lg"
                                                 >
                                                     <Minus className="h-4 w-4" />
                                                 </Button>
@@ -654,7 +626,7 @@ export default function PublicRegister() {
                                                             ) || 1,
                                                         )
                                                     }
-                                                    className="w-20 text-center text-base font-bold"
+                                                    className="h-9 w-16 text-center text-base font-bold tabular-nums"
                                                 />
                                                 <Button
                                                     type="button"
@@ -670,49 +642,33 @@ export default function PublicRegister() {
                                                         data.family_count >= 25
                                                     }
                                                     aria-label="Tambah jumlah jiwa"
+                                                    className="h-9 w-9 rounded-lg"
                                                 >
                                                     <Plus className="h-4 w-4" />
                                                 </Button>
                                             </div>
                                         </div>
+                                    </div>
 
-                                        {/* Quick Calculation Strip */}
-                                        <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/60 p-3.5 text-sm">
-                                            <div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    Total Takaran Beras
-                                                </div>
-                                                <div className="font-bold">
-                                                    {fitrahTotalKg}{' '}
-                                                    {calculator.defaults.unit}
-                                                    <span className="ml-1 text-xs font-normal text-muted-foreground">
-                                                        ({data.family_count} ×{' '}
-                                                        {perPersonKg} kg)
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div className="text-right">
-                                                <div className="text-xs text-muted-foreground">
-                                                    Estimasi Zakat Fitrah
-                                                </div>
-                                                <div className="font-bold text-primary">
-                                                    {data.fitrah_method ===
-                                                    RICE_SALES_ID
-                                                        ? formatCurrency(
-                                                              fitrahTotalMoney,
-                                                          )
-                                                        : 'Beras Fisik'}
-                                                </div>
-                                            </div>
-                                        </div>
+                                    {/* Optional Progressive Disclosure for Member Names */}
+                                    <div>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowMemberNames((v) => !v)
+                                            }
+                                            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                                        >
+                                            {showMemberNames ? (
+                                                <ChevronUp className="h-3.5 w-3.5" />
+                                            ) : (
+                                                <ChevronDown className="h-3.5 w-3.5" />
+                                            )}
+                                            Nama anggota keluarga (opsional)
+                                        </button>
 
-                                        {/* Family Member Names */}
-                                        <div className="space-y-2 pt-1">
-                                            <Label className="text-xs font-medium text-muted-foreground">
-                                                Daftar Nama Muzakki (Opsional —
-                                                mempercepat pencatatan nota)
-                                            </Label>
-                                            <div className="grid gap-2.5 sm:grid-cols-2">
+                                        {showMemberNames && (
+                                            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                                                 {data.family_members.map(
                                                     (memberName, index) => (
                                                         <Input
@@ -725,36 +681,22 @@ export default function PublicRegister() {
                                                                         .value,
                                                                 )
                                                             }
-                                                            placeholder={
-                                                                index === 0
-                                                                    ? 'Nama Muzakki 1 (Kepala Keluarga)'
-                                                                    : `Nama Anggota Keluarga ${index + 1}`
-                                                            }
+                                                            placeholder={`Jiwa ${index + 1}`}
+                                                            className="h-10"
                                                         />
                                                     ),
                                                 )}
                                             </div>
-                                        </div>
+                                        )}
                                     </div>
-                                </CardContent>
-                            </Card>
+                                </div>
 
-                            {/* Step 2: Optional Additional Items */}
-                            <Card className="rounded-2xl border-border shadow-xs">
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2 text-lg">
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-xs font-bold text-accent-foreground">
-                                            2
+                                {/* Optional Extra Zakat / Infaq Pills */}
+                                <div className="space-y-3 border-t border-border/70 pt-4">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-xs font-semibold text-muted-foreground">
+                                            Tambah:
                                         </span>
-                                        Tambahan Zakat / Infaq (Opsional)
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Sekalian mencatat Infaq/Sedekah, Fidyah,
-                                        atau Zakat Mal dalam satu kunjungan.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="flex flex-wrap gap-2">
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -762,10 +704,10 @@ export default function PublicRegister() {
                                             onClick={() =>
                                                 addExtraItem(INFAQ_ID)
                                             }
-                                            className="gap-1.5 rounded-xl"
+                                            className="h-8 gap-1.5 rounded-full text-xs"
                                         >
-                                            <Heart className="h-4 w-4 text-primary" />
-                                            + Infaq / Sedekah
+                                            <Heart className="h-3.5 w-3.5 text-primary" />
+                                            Infaq
                                         </Button>
                                         <Button
                                             type="button"
@@ -774,10 +716,10 @@ export default function PublicRegister() {
                                             onClick={() =>
                                                 addExtraItem(FIDYAH_ID)
                                             }
-                                            className="gap-1.5 rounded-xl"
+                                            className="h-8 gap-1.5 rounded-full text-xs"
                                         >
-                                            <Utensils className="h-4 w-4 text-primary" />
-                                            + Fidyah
+                                            <Utensils className="h-3.5 w-3.5 text-primary" />
+                                            Fidyah
                                         </Button>
                                         <Button
                                             type="button"
@@ -786,22 +728,22 @@ export default function PublicRegister() {
                                             onClick={() =>
                                                 addExtraItem(ZAKAT_MALL_ID)
                                             }
-                                            className="gap-1.5 rounded-xl"
+                                            className="h-8 gap-1.5 rounded-full text-xs"
                                         >
-                                            <Wallet className="h-4 w-4 text-primary" />
-                                            + Zakat Mal
+                                            <Wallet className="h-3.5 w-3.5 text-primary" />
+                                            Zakat Mal
                                         </Button>
                                     </div>
 
                                     {additionalItems.length > 0 && (
-                                        <div className="space-y-3">
+                                        <div className="space-y-2.5">
                                             {additionalItems.map((item) => (
                                                 <div
                                                     key={item.id}
-                                                    className="space-y-3 rounded-xl border border-border bg-muted/30 p-4"
+                                                    className="space-y-2.5 rounded-xl border border-border bg-muted/30 p-3.5"
                                                 >
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <span className="text-sm font-semibold">
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-xs font-semibold">
                                                             {item.item_type ===
                                                             INFAQ_ID
                                                                 ? 'Infaq / Sedekah'
@@ -819,57 +761,48 @@ export default function PublicRegister() {
                                                                     item.id,
                                                                 )
                                                             }
-                                                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
                                                         >
-                                                            <Trash2 className="h-4 w-4" />
+                                                            <Trash2 className="h-3.5 w-3.5" />
                                                         </Button>
                                                     </div>
 
-                                                    <div className="grid gap-3 sm:grid-cols-2">
-                                                        <div className="space-y-1">
-                                                            <Label className="text-xs">
-                                                                Atas Nama
-                                                            </Label>
-                                                            <Input
-                                                                value={
-                                                                    item.customer
-                                                                }
-                                                                onChange={(e) =>
-                                                                    updateExtraItem(
-                                                                        item.id,
-                                                                        (
-                                                                            cur,
-                                                                        ) => ({
-                                                                            ...cur,
-                                                                            customer:
-                                                                                e
-                                                                                    .target
-                                                                                    .value,
-                                                                        }),
-                                                                    )
-                                                                }
-                                                                placeholder={
-                                                                    data.customer ||
-                                                                    'Nama Muzakki'
-                                                                }
-                                                            />
-                                                        </div>
+                                                    <div className="grid gap-2.5 sm:grid-cols-2">
+                                                        <Input
+                                                            value={
+                                                                item.customer
+                                                            }
+                                                            onChange={(e) =>
+                                                                updateExtraItem(
+                                                                    item.id,
+                                                                    (cur) => ({
+                                                                        ...cur,
+                                                                        customer:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                    }),
+                                                                )
+                                                            }
+                                                            placeholder={
+                                                                data.customer ||
+                                                                'Atas nama'
+                                                            }
+                                                            className="h-10"
+                                                        />
 
                                                         {item.item_type ===
-                                                            ZAKAT_MALL_ID && (
-                                                            <div className="space-y-1">
-                                                                <Label className="text-xs">
-                                                                    Nominal (Rp)
-                                                                </Label>
+                                                            FIDYAH_ID ? (
+                                                            <div className="grid grid-cols-2 gap-2">
                                                                 <Input
                                                                     type="number"
-                                                                    min={1000}
-                                                                    step={1000}
+                                                                    min={1}
+                                                                    max={365}
                                                                     value={
                                                                         item
                                                                             .detail
-                                                                            .amount ??
-                                                                        ''
+                                                                            .day_count ??
+                                                                        1
                                                                     }
                                                                     onChange={(
                                                                         e,
@@ -882,26 +815,23 @@ export default function PublicRegister() {
                                                                                 ...cur,
                                                                                 detail: {
                                                                                     ...cur.detail,
-                                                                                    amount: Number(
-                                                                                        e
-                                                                                            .target
-                                                                                            .value,
-                                                                                    ),
+                                                                                    day_count:
+                                                                                        Math.max(
+                                                                                            1,
+                                                                                            Number(
+                                                                                                e
+                                                                                                    .target
+                                                                                                    .value,
+                                                                                            ) ||
+                                                                                                1,
+                                                                                        ),
                                                                                 },
                                                                             }),
                                                                         )
                                                                     }
+                                                                    placeholder="Hari"
+                                                                    className="h-10"
                                                                 />
-                                                            </div>
-                                                        )}
-
-                                                        {item.item_type ===
-                                                            INFAQ_ID && (
-                                                            <div className="space-y-1">
-                                                                <Label className="text-xs">
-                                                                    Nominal
-                                                                    Infaq (Rp)
-                                                                </Label>
                                                                 <Input
                                                                     type="number"
                                                                     min={1000}
@@ -923,7 +853,7 @@ export default function PublicRegister() {
                                                                                 ...cur,
                                                                                 detail: {
                                                                                     ...cur.detail,
-                                                                                    donation_type:
+                                                                                    fidyah_type:
                                                                                         'money',
                                                                                     amount: Number(
                                                                                         e
@@ -936,259 +866,197 @@ export default function PublicRegister() {
                                                                             }),
                                                                         )
                                                                     }
+                                                                    placeholder="Rp/hari"
+                                                                    className="h-10"
                                                                 />
                                                             </div>
-                                                        )}
-
-                                                        {item.item_type ===
-                                                            FIDYAH_ID && (
-                                                            <>
-                                                                <div className="space-y-1">
-                                                                    <Label className="text-xs">
-                                                                        Jumlah
-                                                                        Hari
-                                                                    </Label>
-                                                                    <Input
-                                                                        type="number"
-                                                                        min={1}
-                                                                        max={365}
-                                                                        value={
-                                                                            item
-                                                                                .detail
-                                                                                .day_count ??
-                                                                            1
-                                                                        }
-                                                                        onChange={(
-                                                                            e,
-                                                                        ) =>
-                                                                            updateExtraItem(
-                                                                                item.id,
-                                                                                (
-                                                                                    cur,
-                                                                                ) => ({
-                                                                                    ...cur,
-                                                                                    detail: {
-                                                                                        ...cur.detail,
-                                                                                        day_count:
-                                                                                            Math.max(
-                                                                                                1,
-                                                                                                Number(
-                                                                                                    e
-                                                                                                        .target
-                                                                                                        .value,
-                                                                                                ) ||
-                                                                                                    1,
-                                                                                            ),
-                                                                                    },
-                                                                                }),
-                                                                            )
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                                <div className="space-y-1 sm:col-span-2">
-                                                                    <Label className="text-xs">
-                                                                        Nominal
-                                                                        per Hari
-                                                                        (Rp) —
-                                                                        Total:{' '}
-                                                                        {formatCurrency(
-                                                                            Number(
-                                                                                item
-                                                                                    .detail
-                                                                                    .amount ||
-                                                                                    0,
-                                                                            ) *
-                                                                                Math.max(
-                                                                                    1,
-                                                                                    Number(
-                                                                                        item
-                                                                                            .detail
-                                                                                            .day_count ||
-                                                                                            1,
-                                                                                    ),
+                                                        ) : (
+                                                            <Input
+                                                                type="number"
+                                                                min={1000}
+                                                                step={1000}
+                                                                value={
+                                                                    item.detail
+                                                                        .amount ??
+                                                                    ''
+                                                                }
+                                                                onChange={(e) =>
+                                                                    updateExtraItem(
+                                                                        item.id,
+                                                                        (
+                                                                            cur,
+                                                                        ) => ({
+                                                                            ...cur,
+                                                                            detail: {
+                                                                                ...cur.detail,
+                                                                                ...(cur.item_type ===
+                                                                                INFAQ_ID
+                                                                                    ? {
+                                                                                          donation_type:
+                                                                                              'money' as const,
+                                                                                          quantity:
+                                                                                              null,
+                                                                                      }
+                                                                                    : {}),
+                                                                                amount: Number(
+                                                                                    e
+                                                                                        .target
+                                                                                        .value,
                                                                                 ),
-                                                                        )}
-                                                                    </Label>
-                                                                    <Input
-                                                                        type="number"
-                                                                        min={1000}
-                                                                        step={1000}
-                                                                        value={
-                                                                            item
-                                                                                .detail
-                                                                                .amount ??
-                                                                            ''
-                                                                        }
-                                                                        onChange={(
-                                                                            e,
-                                                                        ) =>
-                                                                            updateExtraItem(
-                                                                                item.id,
-                                                                                (
-                                                                                    cur,
-                                                                                ) => ({
-                                                                                    ...cur,
-                                                                                    detail: {
-                                                                                        ...cur.detail,
-                                                                                        fidyah_type:
-                                                                                            'money',
-                                                                                        amount: Number(
-                                                                                            e
-                                                                                                .target
-                                                                                                .value,
-                                                                                        ),
-                                                                                        quantity:
-                                                                                            null,
-                                                                                    },
-                                                                                }),
-                                                                            )
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </>
+                                                                            },
+                                                                        }),
+                                                                    )
+                                                                }
+                                                                placeholder="Nominal (Rp)"
+                                                                className="h-10"
+                                                            />
                                                         )}
                                                     </div>
                                                 </div>
                                             ))}
                                         </div>
                                     )}
-                                </CardContent>
-                            </Card>
+                                </div>
+                            </section>
 
-                            {/* Step 3: Guest Muzakki Identity */}
-                            <Card className="rounded-2xl border-border shadow-xs">
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2 text-lg">
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-                                            3
-                                        </span>
-                                        Data Muzakki (Tanpa Akun)
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Data pribadi Anda hanya dapat diakses
-                                        oleh Amil Masjid Al Munawwar dan
-                                        dilindungi saat pelacakan status.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="customer">
-                                                Nama Lengkap / Kepala Keluarga{' '}
-                                                <span className="text-destructive">
-                                                    *
-                                                </span>
-                                            </Label>
-                                            <Input
-                                                id="customer"
-                                                value={data.customer}
-                                                onChange={(e) =>
-                                                    handleCustomerChange(
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="Contoh: Ahmad Fauzi"
-                                                required
-                                            />
-                                            {errors.customer && (
-                                                <p className="text-xs text-destructive">
-                                                    {errors.customer}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="wa_number">
-                                                Nomor WhatsApp (untuk Nota
-                                                Digital)
-                                            </Label>
-                                            <Input
-                                                id="wa_number"
-                                                value={data.wa_number}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'wa_number',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="0812xxxxxxxx"
-                                                inputMode="tel"
-                                            />
-                                            <p className="text-[11px] text-muted-foreground">
-                                                Digunakan untuk mengirim nota
-                                                digital setelah pembayaran &amp;
-                                                verifikasi cek status.
+                            {/* Section 2: Guest Details */}
+                            <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+                                <h2 className="text-sm font-semibold">
+                                    Data Muzakki
+                                </h2>
+                                <div className="grid gap-3.5 sm:grid-cols-2">
+                                    <div className="space-y-1.5">
+                                        <Label
+                                            htmlFor="customer"
+                                            className="flex items-center gap-1.5 text-xs"
+                                        >
+                                            <User className="h-3.5 w-3.5 text-muted-foreground" />
+                                            Nama Lengkap{' '}
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
+                                        </Label>
+                                        <Input
+                                            id="customer"
+                                            value={data.customer}
+                                            onChange={(e) =>
+                                                handleCustomerChange(
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="Ahmad Fauzi"
+                                            required
+                                            className="h-11"
+                                        />
+                                        {errors.customer && (
+                                            <p className="text-xs text-destructive">
+                                                {errors.customer}
                                             </p>
-                                            {errors.wa_number && (
-                                                <p className="text-xs text-destructive">
-                                                    {errors.wa_number}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-1.5 sm:col-span-2">
-                                            <Label htmlFor="address">
-                                                Alamat Singkat (RT/RW /
-                                                Lingkungan)
-                                            </Label>
-                                            <Input
-                                                id="address"
-                                                value={data.address}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'address',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="Contoh: RT 03 / RW 05, Jl. Melati"
-                                            />
-                                            {errors.address && (
-                                                <p className="text-xs text-destructive">
-                                                    {errors.address}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-1.5 sm:col-span-2">
-                                            <Label htmlFor="notes">
-                                                Catatan untuk Amil (Opsional)
-                                            </Label>
-                                            <Input
-                                                id="notes"
-                                                value={data.notes}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'notes',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="Misal: Rencana datang ba'da Ashar"
-                                            />
-                                        </div>
+                                        )}
                                     </div>
-                                </CardContent>
-                            </Card>
+
+                                    <div className="space-y-1.5">
+                                        <Label
+                                            htmlFor="wa_number"
+                                            className="flex items-center gap-1.5 text-xs"
+                                        >
+                                            <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                                            WhatsApp (Nota Digital)
+                                        </Label>
+                                        <Input
+                                            id="wa_number"
+                                            value={data.wa_number}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'wa_number',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="0812xxxxxxxx"
+                                            inputMode="tel"
+                                            className="h-11"
+                                        />
+                                        {errors.wa_number && (
+                                            <p className="text-xs text-destructive">
+                                                {errors.wa_number}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label
+                                            htmlFor="address"
+                                            className="flex items-center gap-1.5 text-xs"
+                                        >
+                                            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                                            Alamat
+                                        </Label>
+                                        <Input
+                                            id="address"
+                                            value={data.address}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'address',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="RT/RW atau Jalan"
+                                            className="h-11"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label
+                                            htmlFor="notes"
+                                            className="text-xs"
+                                        >
+                                            Catatan (Opsional)
+                                        </Label>
+                                        <Input
+                                            id="notes"
+                                            value={data.notes}
+                                            onChange={(e) =>
+                                                setData('notes', e.target.value)
+                                            }
+                                            placeholder="Jam kedatangan, dll."
+                                            className="h-11"
+                                        />
+                                    </div>
+                                </div>
+                            </section>
                         </div>
 
-                        {/* Right Column: Sticky Calculation Summary */}
-                        <div className="lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
-                            <Card className="rounded-2xl border-primary/25 bg-card shadow-sm">
-                                <CardHeader className="border-b border-border/70 pb-4">
-                                    <CardTitle className="flex items-center gap-2 text-lg">
-                                        <QrCode className="h-5 w-5 text-primary" />
-                                        Ringkasan Pra-Pendaftaran
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Estimasi pembayaran yang akan
-                                        dikonfirmasi di meja Amil.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-4 pt-5">
-                                    <div className="space-y-2.5 text-sm">
-                                        <div className="flex items-center justify-between">
+                        {/* Right Column: Clean Receipt-Style Summary */}
+                        <aside className="lg:sticky lg:top-20 lg:col-span-5">
+                            <div className="overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
+                                <div className="bg-accent/55 px-5 py-5">
+                                    <div className="flex items-center justify-between text-xs font-semibold text-accent-foreground">
+                                        <span>Estimasi Total</span>
+                                        <span className="rounded-full bg-background/80 px-2.5 py-0.5 tabular-nums">
+                                            {data.family_count} jiwa
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 text-3xl font-bold tracking-tight text-primary tabular-nums">
+                                        {data.fitrah_method === RICE_SALES_ID ||
+                                        totalEstimatedMoney > 0
+                                            ? formatCurrency(
+                                                  totalEstimatedMoney,
+                                              )
+                                            : `${totalBroughtRiceKg} ${calculator.defaults.unit}`}
+                                    </div>
+                                    <div className="mt-1 text-xs text-accent-foreground/80 tabular-nums">
+                                        {data.fitrah_method === RICE_SALES_ID
+                                            ? `${selectedRiceOption?.name ?? 'Standar Masjid'} · ${totalPurchaseRiceKg} ${calculator.defaults.unit}`
+                                            : `Bawa beras ${totalBroughtRiceKg} ${calculator.defaults.unit}`}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4 p-5">
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex items-center justify-between tabular-nums">
                                             <span className="text-muted-foreground">
-                                                Zakat Fitrah (
-                                                {data.family_count} jiwa)
+                                                Fitrah ({data.family_count} ×{' '}
+                                                {perPersonKg} kg)
                                             </span>
                                             <span className="font-semibold">
                                                 {data.fitrah_method ===
@@ -1196,74 +1064,35 @@ export default function PublicRegister() {
                                                     ? formatCurrency(
                                                           fitrahTotalMoney,
                                                       )
-                                                    : `${fitrahTotalKg} ${calculator.defaults.unit}`}
+                                                    : `${fitrahTotalKg} kg`}
                                             </span>
                                         </div>
-
-                                        {data.fitrah_method ===
-                                            RICE_SALES_ID && (
-                                            <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                                <span>Pilihan Beras</span>
-                                                <span className="font-medium text-foreground">
-                                                    {selectedRiceOption?.name ??
-                                                        'Paket Standar Masjid'}{' '}
-                                                    ({totalPurchaseRiceKg} kg)
-                                                </span>
-                                            </div>
-                                        )}
 
                                         {additionalItems.length > 0 && (
-                                            <div className="flex items-center justify-between">
+                                            <div className="flex items-center justify-between tabular-nums">
                                                 <span className="text-muted-foreground">
                                                     Tambahan (
-                                                    {additionalItems.length}{' '}
-                                                    item)
+                                                    {additionalItems.length})
                                                 </span>
                                                 <span className="font-semibold">
-                                                    {extraTotals.money > 0
-                                                        ? formatCurrency(
-                                                              extraTotals.money,
-                                                          )
-                                                        : `${extraTotals.rice} kg`}
+                                                    {formatCurrency(
+                                                        extraTotals.money,
+                                                    )}
                                                 </span>
                                             </div>
                                         )}
-                                    </div>
 
-                                    <div className="space-y-2 rounded-xl bg-accent/60 p-4">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-sm font-medium text-accent-foreground">
-                                                Estimasi Uang Tunai
-                                            </span>
-                                            <span className="text-xl font-bold text-primary">
-                                                {formatCurrency(
-                                                    totalEstimatedMoney,
-                                                )}
-                                            </span>
-                                        </div>
-                                        {totalBroughtRiceKg > 0 && (
-                                            <div className="flex items-center justify-between border-t border-primary/15 pt-2">
-                                                <span className="text-sm font-medium text-accent-foreground">
-                                                    Beras yang Dibawa
-                                                </span>
-                                                <span className="text-base font-bold text-primary">
-                                                    {totalBroughtRiceKg}{' '}
-                                                    {calculator.defaults.unit}
-                                                </span>
-                                            </div>
-                                        )}
-                                        {totalPurchaseRiceKg > 0 && (
-                                            <div className="flex items-center justify-between border-t border-primary/15 pt-2 text-xs text-accent-foreground/80">
-                                                <span className="flex items-center gap-1">
-                                                    <Package className="h-3.5 w-3.5" />
-                                                    Alokasi beras masjid saat
-                                                    lunas
-                                                </span>
-                                                <span className="font-semibold">
-                                                    {totalPurchaseRiceKg} kg
-                                                </span>
-                                            </div>
-                                        )}
+                                        {totalBroughtRiceKg > 0 &&
+                                            totalEstimatedMoney > 0 && (
+                                                <div className="flex items-center justify-between border-t border-border pt-2 tabular-nums">
+                                                    <span className="text-muted-foreground">
+                                                        Beras Dibawa
+                                                    </span>
+                                                    <span className="font-semibold">
+                                                        {totalBroughtRiceKg} kg
+                                                    </span>
+                                                </div>
+                                            )}
                                     </div>
 
                                     <Button
@@ -1271,27 +1100,21 @@ export default function PublicRegister() {
                                         disabled={processing}
                                         className="h-12 w-full gap-2 rounded-xl text-base font-semibold"
                                     >
+                                        <QrCode className="h-4 w-4" />
                                         {processing
-                                            ? 'Menyimpan Pra-Pendaftaran...'
+                                            ? 'Membuat QR...'
                                             : 'Buat Pra-Pendaftaran & QR'}
                                         <ArrowRight className="h-4 w-4" />
                                     </Button>
 
-                                    <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                        <span>
-                                            <strong>
-                                                Belum termasuk pembayaran.
-                                            </strong>{' '}
-                                            Transaksi dan stok beras baru
-                                            dicatat setelah Anda menyerahkan
-                                            pembayaran dan dikonfirmasi oleh
-                                            Amil di masjid.
-                                        </span>
+                                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                                        <span>Tanpa akun</span>
+                                        <span>·</span>
+                                        <span>Bayar langsung di meja Amil</span>
                                     </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                                </div>
+                            </div>
+                        </aside>
                     </form>
                 </main>
             </div>

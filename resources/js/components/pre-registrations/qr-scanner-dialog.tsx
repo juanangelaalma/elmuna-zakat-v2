@@ -2,12 +2,10 @@ import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import jsQR from 'jsqr';
 import { Camera, CameraOff, QrCode, Search } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
@@ -55,9 +53,7 @@ export function QrScannerDialog({
     const startCamera = async () => {
         setCameraError(null);
         if (!navigator.mediaDevices?.getUserMedia) {
-            setCameraError(
-                'Kamera tidak didukung di browser ini. Gunakan kolom input kode di bawah.',
-            );
+            setCameraError('Kamera tidak tersedia');
             return;
         }
 
@@ -113,9 +109,7 @@ export function QrScannerDialog({
 
             rafRef.current = requestAnimationFrame(scanFrame);
         } catch {
-            setCameraError(
-                'Izin kamera ditolak atau kamera tidak tersedia. Masukkan kode pra-pendaftaran secara manual.',
-            );
+            setCameraError('Izin kamera ditolak');
             stopCamera();
         }
     };
@@ -134,12 +128,8 @@ export function QrScannerDialog({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <QrCode className="h-5 w-5 text-primary" />
-                        Pindai QR atau Cari Kode
+                        Scan QR / Cari Kode
                     </DialogTitle>
-                    <DialogDescription>
-                        Pindai QR code dari HP muzakki atau ketik kode
-                        pra-pendaftaran (contoh: REG-1448-XXXXXX).
-                    </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-4">
@@ -163,23 +153,11 @@ export function QrScannerDialog({
                                     className="absolute right-3 bottom-3 gap-1.5"
                                 >
                                     <CameraOff className="h-4 w-4" />
-                                    Matikan Kamera
+                                    Tutup Kamera
                                 </Button>
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                    <Camera className="h-6 w-6" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-sm font-medium">
-                                        Pindai dengan Kamera Perangkat
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        Arahkan kamera ke QR code tiket
-                                        pra-pendaftaran muzakki.
-                                    </p>
-                                </div>
+                            <div className="flex flex-col items-center justify-center gap-3 p-6">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -187,7 +165,7 @@ export function QrScannerDialog({
                                     className="gap-2"
                                 >
                                     <Camera className="h-4 w-4" />
-                                    Aktifkan Kamera QR
+                                    Buka Kamera QR
                                 </Button>
                                 {cameraError && (
                                     <p className="text-xs text-destructive">
@@ -199,28 +177,19 @@ export function QrScannerDialog({
                         <canvas ref={canvasRef} className="hidden" />
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-3">
-                        <div className="space-y-1.5">
-                            <Label htmlFor="lookup-code-input">
-                                Atau Masukkan Kode / Tempel Hasil Scan
-                            </Label>
-                            <div className="flex gap-2">
-                                <Input
-                                    id="lookup-code-input"
-                                    value={manualCode}
-                                    onChange={(e) =>
-                                        setManualCode(e.target.value)
-                                    }
-                                    placeholder="REG-1448-XXXXXX"
-                                    className="font-mono uppercase"
-                                    autoFocus
-                                />
-                                <Button type="submit" className="gap-1.5">
-                                    <Search className="h-4 w-4" />
-                                    Cari
-                                </Button>
-                            </div>
-                        </div>
+                    <form onSubmit={handleSubmit} className="flex gap-2">
+                        <Input
+                            id="lookup-code-input"
+                            value={manualCode}
+                            onChange={(e) => setManualCode(e.target.value)}
+                            placeholder="REG-1448-XXXXXX"
+                            className="font-mono uppercase"
+                            autoFocus
+                        />
+                        <Button type="submit" className="shrink-0 gap-1.5">
+                            <Search className="h-4 w-4" />
+                            Cari
+                        </Button>
                     </form>
                 </div>
             </DialogContent>
