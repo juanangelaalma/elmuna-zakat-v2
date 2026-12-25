@@ -98,3 +98,98 @@ export interface DefaultValue {
     unit: string;
     beneficiary_rice_kg: number;
 }
+
+export type PreRegistrationStatusValue =
+    | 'pending'
+    | 'verified'
+    | 'converted'
+    | 'cancelled';
+
+export interface RiceOption {
+    rice_item_id: number;
+    name: string;
+    unit: string;
+    available_kg: number;
+    price_per_kg: number;
+    kg_per_person: number;
+    price_per_person: number;
+}
+
+export interface PreRegistrationCalculatorConfig {
+    defaults: {
+        rice_sales_quantity: number;
+        rice_sales_amount: number;
+        rice_quantity: number;
+        fidyah_quantity: number;
+        fidyah_amount: number;
+        unit: string;
+    };
+    rice_options: RiceOption[];
+    total_visible_stock_kg: number;
+}
+
+export interface PublicPreRegistrationTicket {
+    registration_code: string;
+    status: PreRegistrationStatusValue;
+    status_label: string;
+    customer: string;
+    address: string | null;
+    wa_number_masked: string | null;
+    has_wa_number: boolean;
+    family_count: number;
+    family_members: string[];
+    fitrah_method: 'RICE_SALES' | 'RICE';
+    rice_option_name: string | null;
+    rice_price_per_kg: number | null;
+    rice_kg_per_person: number;
+    items: TransactionItem[];
+    estimated_money: number;
+    estimated_rice_kg: number;
+    estimated_purchase_rice_kg: number;
+    notes: string | null;
+    created_at: string | null;
+    verified_at: string | null;
+    converted_at: string | null;
+    cancelled_at: string | null;
+    cancellation_reason: string | null;
+    transaction_number: string | null;
+    receipt_url: string | null;
+    qr_payload: string;
+    ticket_url: string;
+}
+
+export interface AdminPreRegistration {
+    id: number;
+    registration_code: string;
+    status: PreRegistrationStatusValue;
+    status_label: string;
+    customer: string;
+    address: string | null;
+    wa_number: string | null;
+    family_count: number;
+    family_members: string[];
+    fitrah_method: 'RICE_SALES' | 'RICE';
+    rice_item_id: number | null;
+    rice_option_name: string | null;
+    rice_price_per_kg: number | null;
+    rice_kg_per_person: number;
+    items: TransactionItem[];
+    estimated_money: number;
+    estimated_rice_kg: number;
+    estimated_purchase_rice_kg: number;
+    notes: string | null;
+    verified_by_name: string | null;
+    verified_at: string | null;
+    converted_transaction_id: number | null;
+    converted_transaction_number: string | null;
+    converted_by_name: string | null;
+    converted_at: string | null;
+    cancelled_by_name: string | null;
+    cancelled_at: string | null;
+    cancellation_reason: string | null;
+    created_at: string | null;
+    can_verify: boolean;
+    can_convert: boolean;
+    can_cancel: boolean;
+    public_ticket_url: string;
+}

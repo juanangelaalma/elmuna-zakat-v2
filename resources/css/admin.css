@@ -6,7 +6,7 @@
     font-display: swap;
 }
 
-html:has(.admin-main, .admin-auth, .live-board) body {
+html:has(.admin-main, .admin-auth, .live-board, .public-zakat) body {
     font-family: 'DM Sans', system-ui, sans-serif;
 }
 html:has(.admin-main, .admin-auth) {

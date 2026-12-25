@@ -119,6 +119,12 @@ export function LiveHeader({ status, refreshing, refresh }: HeaderProps) {
                     Masjid Al Munawwar
                 </span>
                 <div className="ml-auto flex items-center gap-2 pr-2 font-bold tabular-nums sm:pr-4">
+                    <a
+                        href="/daftar-zakat"
+                        className="mr-2 hidden items-center rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:inline-flex"
+                    >
+                        Pra-Daftar Zakat
+                    </a>
                     <Clock3 className="hidden size-5 text-primary sm:block" />
                     <time>{clock.format(time)}</time>
                     <span className="text-[0.8em] font-semibold text-muted-foreground">

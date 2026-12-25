@@ -8,7 +8,7 @@ import { dashboard, login, register } from '@/routes';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ArrowRight, BarChart3, LucideProps, Shield, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, BarChart3, LucideProps, QrCode, Search, Shield, Sparkles, Zap } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 const Hero3DScene = lazy(() => import('@/components/three/Hero3DScene'));
@@ -79,6 +79,26 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                             transition={{ duration: 0.6 }}
                             className="flex items-center gap-3"
                         >
+                            <Link href="/daftar-zakat">
+                                <motion.button
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    className="hidden rounded-xl px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-accent sm:inline-flex sm:items-center sm:gap-1.5"
+                                >
+                                    <QrCode className="h-4 w-4" />
+                                    Pra-Pendaftaran
+                                </motion.button>
+                            </Link>
+                            <Link href="/daftar-zakat/cek-status">
+                                <motion.button
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    className="hidden rounded-xl px-4 py-2 text-sm font-medium text-foreground transition-colors hover:text-primary md:inline-flex md:items-center md:gap-1.5"
+                                >
+                                    <Search className="h-4 w-4" />
+                                    Cek Status
+                                </motion.button>
+                            </Link>
                             {auth.user ? (
                                 <Link href={dashboard()}>
                                     <GradientButton variant="primary">
@@ -148,21 +168,36 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.6, delay: 0.5 }}
-                                    className="flex flex-col gap-4 sm:flex-row"
+                                    className="flex flex-col gap-3 sm:flex-row sm:flex-wrap"
                                 >
+                                    <Link href="/daftar-zakat">
+                                        <GradientButton variant="primary" className="w-full sm:w-auto">
+                                            <QrCode className="mr-2 h-5 w-5" />
+                                            Pra-Pendaftaran Zakat 1448 H
+                                            <ArrowRight className="ml-2 h-5 w-5" />
+                                        </GradientButton>
+                                    </Link>
+                                    <Link href="/daftar-zakat/cek-status">
+                                        <motion.button
+                                            whileHover={{ scale: 1.02 }}
+                                            whileTap={{ scale: 0.98 }}
+                                            className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/50 sm:w-auto"
+                                        >
+                                            <Search className="h-4 w-4 text-primary" />
+                                            Cek Status &amp; Tiket QR
+                                        </motion.button>
+                                    </Link>
                                     {auth.user ? (
                                         <Link href={dashboard()}>
-                                            <GradientButton variant="primary" className="w-full sm:w-auto">
-                                                Buka Dashboard <ArrowRight className="ml-2 h-5 w-5" />
-                                            </GradientButton>
+                                            <motion.button
+                                                whileHover={{ scale: 1.02 }}
+                                                whileTap={{ scale: 0.98 }}
+                                                className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-accent sm:w-auto"
+                                            >
+                                                Buka Dashboard Amil
+                                            </motion.button>
                                         </Link>
-                                    ) : (
-                                        <Link href={login()}>
-                                            <GradientButton variant="primary" className="w-full sm:w-auto">
-                                                Masuk
-                                            </GradientButton>
-                                        </Link>
-                                    )}
+                                    ) : null}
                                 </motion.div>
 
                                 <motion.div
