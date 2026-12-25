@@ -72,7 +72,7 @@ function Summary({ today, overall }: LiveData) {
             value: formatNumber(today.muzakki),
             unit: 'orang',
             image: 'live/people',
-            tint: '#e4efff',
+            tint: '#e2f3ff',
         },
         {
             label: 'Beras Terkumpul',
@@ -85,14 +85,14 @@ function Summary({ today, overall }: LiveData) {
             label: 'Dana Terkumpul',
             value: today.total_money_fmt,
             image: 'admin/wallet',
-            tint: '#eee6ff',
+            tint: '#ffead0',
         },
         {
             label: 'Estimasi Penerima',
             value: formatNumber(overall.estimated_beneficiaries),
             unit: 'jiwa',
             image: 'live/giving',
-            tint: '#ffeaf0',
+            tint: '#ffe8e2',
         },
     ];
     return (

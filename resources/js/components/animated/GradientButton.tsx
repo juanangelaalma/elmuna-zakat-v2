@@ -11,9 +11,9 @@ interface GradientButtonProps {
 }
 
 const variantStyles = {
-    primary: 'bg-gradient-to-br from-primary via-primary/90 to-primary/80 text-primary-foreground shadow-[0_4px_16px_-2px_oklch(0.65_0.15_240/0.4)]',
+    primary: 'bg-gradient-to-br from-primary to-accent-foreground text-primary-foreground shadow-[0_4px_16px_-2px_oklch(0.72_0.13_40/0.4)]',
     secondary: 'bg-gradient-to-br from-secondary via-secondary/90 to-secondary/80 text-secondary-foreground shadow-[0_4px_16px_-2px_oklch(0.85_0.08_160/0.4)]',
-    accent: 'bg-gradient-to-br from-accent via-accent/90 to-accent/80 text-accent-foreground shadow-[0_4px_16px_-2px_oklch(0.78_0.12_280/0.4)]',
+    accent: 'bg-gradient-to-br from-accent via-accent/90 to-accent/80 text-accent-foreground shadow-[0_4px_16px_-2px_oklch(0.78_0.14_60/0.4)]',
 };
 
 export default function GradientButton({ children, className, variant = 'primary', onClick, href }: GradientButtonProps) {

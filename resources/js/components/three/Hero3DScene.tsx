@@ -68,10 +68,10 @@ function Scene() {
         <>
             <ambientLight intensity={0.5} />
             <directionalLight position={[10, 10, 5]} intensity={1} />
-            <pointLight position={[-10, -10, -5]} intensity={0.5} color="#a78bfa" />
+            <pointLight position={[-10, -10, -5]} intensity={0.5} color="#ff923c" />
             
             <FloatingBlob position={[-2, 0, -2]} color="#93c5fd" scale={1.2} speed={0.8} />
-            <FloatingBlob position={[2, -1, -1]} color="#a78bfa" scale={0.8} speed={1.2} />
+            <FloatingBlob position={[2, -1, -1]} color="#ff923c" scale={0.8} speed={1.2} />
             <FloatingBlob position={[0, 1, -3]} color="#86efac" scale={1} speed={1} />
             
             <GeometricShape position={[-3, 1, -4]} color="#fbbf24" shape="octahedron" />

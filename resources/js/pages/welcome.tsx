@@ -59,8 +59,8 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
             <CursorTracker />
 
             <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-background via-background to-muted/30">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(0.78_0.12_280/0.15),transparent_50%)]" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,oklch(0.65_0.15_240/0.1),transparent_50%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(0.78_0.14_60/0.15),transparent_50%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,oklch(0.72_0.13_40/0.1),transparent_50%)]" />
 
                 <header className="relative z-10 px-6 pt-8 lg:px-8">
                     <nav className="mx-auto flex max-w-7xl items-center justify-between">
@@ -127,7 +127,7 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                                     transition={{ duration: 0.6, delay: 0.3 }}
                                     className="mb-6 text-5xl font-bold leading-tight lg:text-7xl"
                                 >
-                                    <span className="bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent">
+                                    <span className="bg-gradient-to-r from-foreground via-primary to-accent-foreground bg-clip-text text-transparent">
                                         ElMuza
                                     </span>
                                     <br />
@@ -180,7 +180,7 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                                     <div className="text-sm text-muted-foreground">
                                         <span className="font-semibold text-foreground">Untuk:</span>
                                         <br />
-                                        <span className="text-base font-medium text-accent">Masjid Al Munawwar</span>
+                                        <span className="text-base font-medium text-accent-foreground">Masjid Al Munawwar</span>
                                     </div>
                                 </motion.div>
                             </div>
@@ -224,7 +224,7 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                                 className="mb-12 text-center"
                             >
                                 <h2 className="mb-4 text-4xl font-bold lg:text-5xl">
-                                    <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                                    <span className="bg-gradient-to-r from-primary to-accent-foreground bg-clip-text text-transparent">
                                         Fitur Sistem
                                     </span>
                                 </h2>
@@ -293,8 +293,8 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                     <div className="mx-auto max-w-7xl">
                         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
                             <div className="flex items-center gap-2">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
-                                    <Sparkles className="h-4 w-4 text-white" />
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent-foreground">
+                                    <Sparkles className="h-4 w-4 text-primary-foreground" />
                                 </div>
                                 <span className="font-semibold text-foreground">ElMuza</span>
                             </div>

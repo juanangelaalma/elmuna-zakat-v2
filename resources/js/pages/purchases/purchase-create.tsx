@@ -253,7 +253,7 @@ export default function PurchaseCreate() {
 
                     {/* Summary Card */}
                     <div className="lg:col-span-1">
-                        <div className="sticky top-4 rounded-xl border border-sidebar-border/70 bg-gradient-to-br from-indigo-50 to-indigo-100 p-6 shadow-sm dark:from-indigo-950 dark:to-indigo-900">
+                        <div className="sticky top-4 rounded-xl border border-sidebar-border/70 bg-gradient-to-br from-orange-50 to-orange-100 p-6 shadow-sm dark:from-orange-950 dark:to-orange-900">
                             <h3 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
                                 Ringkasan
                             </h3>
@@ -302,14 +302,14 @@ export default function PurchaseCreate() {
                                 </div>
 
                                 {/* Divider */}
-                                <div className="border-t-2 border-indigo-200 dark:border-indigo-800"></div>
+                                <div className="border-t-2 border-orange-200 dark:border-orange-800"></div>
 
                                 {/* Total Value */}
                                 <div className="rounded-lg bg-white/70 p-4 dark:bg-white/20">
                                     <p className="mb-1 text-sm text-gray-600 dark:text-gray-400">
                                         Total Nilai
                                     </p>
-                                    <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                                    <p className="text-2xl font-bold text-primary">
                                         {totalValue > 0
                                             ? formatCurrency(totalValue)
                                             : 'Rp 0'}

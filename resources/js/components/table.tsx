@@ -123,7 +123,7 @@ const Table = ({
             <div className="overflow-x-auto">
                 {loading ? (
                     <div className="flex items-center justify-center py-12">
-                        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
+                        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
                         <span className="ml-3 text-sm text-muted-foreground">
                             Memuat data...
                         </span>

@@ -62,8 +62,8 @@ export default function Purchases() {
                         value={`${formatNumber(amilAvailableStock)} kg`}
                         subtitle="Khusus Amil (Tersembunyi)"
                         icon={Package}
-                        gradient="from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900"
-                        iconBg="bg-gradient-to-br from-orange-500 to-orange-600"
+                        gradient="from-amber-50 to-amber-100 dark:from-amber-950 dark:to-amber-900"
+                        iconBg="bg-gradient-to-br from-amber-500 to-amber-600"
                     />
 
                     <OverviewCard
@@ -71,8 +71,8 @@ export default function Purchases() {
                         value={`${formatNumber(totalQuantity)} kg`}
                         subtitle="Akumulasi seluruhnya"
                         icon={Package}
-                        gradient="from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900"
-                        iconBg="bg-gradient-to-br from-purple-500 to-purple-600"
+                        gradient="from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900"
+                        iconBg="bg-gradient-to-br from-orange-500 to-orange-600"
                     />
 
                     <OverviewCard

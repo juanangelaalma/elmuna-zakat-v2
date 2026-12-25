@@ -94,12 +94,12 @@ export function RiceTrend({ days }: { days: DailyRice[] }) {
                                 >
                                     <stop
                                         offset="0%"
-                                        stopColor="#6744dd"
+                                        stopColor="var(--tangerine)"
                                         stopOpacity={0.32}
                                     />
                                     <stop
                                         offset="100%"
-                                        stopColor="#6744dd"
+                                        stopColor="var(--tangerine)"
                                         stopOpacity={0.02}
                                     />
                                 </linearGradient>
@@ -110,21 +110,27 @@ export function RiceTrend({ days }: { days: DailyRice[] }) {
                                     x2="0"
                                     y2="1"
                                 >
-                                    <stop offset="0%" stopColor="#825df2" />
-                                    <stop offset="100%" stopColor="#b7a2ff" />
+                                    <stop
+                                        offset="0%"
+                                        stopColor="var(--tangerine)"
+                                    />
+                                    <stop
+                                        offset="100%"
+                                        stopColor="var(--apricot)"
+                                    />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid
                                 vertical={false}
                                 strokeDasharray="4 4"
-                                stroke="#e6e7f0"
+                                stroke="var(--border)"
                             />
                             <XAxis
                                 dataKey="date"
                                 tickFormatter={day}
                                 tickLine={false}
                                 axisLine={false}
-                                stroke="#6d7087"
+                                stroke="var(--muted-foreground)"
                                 interval={0}
                                 height={24}
                             />
@@ -133,11 +139,11 @@ export function RiceTrend({ days }: { days: DailyRice[] }) {
                                 tickLine={false}
                                 axisLine={false}
                                 tickFormatter={shortNumber.format}
-                                stroke="#6d7087"
+                                stroke="var(--muted-foreground)"
                                 domain={[0, (max: number) => max || 4]}
                             />
                             <Tooltip
-                                cursor={{ fill: '#f5f2ff' }}
+                                cursor={{ fill: 'var(--accent)' }}
                                 contentStyle={{
                                     borderRadius: 12,
                                     border: '1px solid var(--border)',

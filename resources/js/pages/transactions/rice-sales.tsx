@@ -62,8 +62,8 @@ export default function RiceSales() {
                         value={formatNumber(numberOfRecords)}
                         subtitle="Jumlah data"
                         icon={ShoppingCart}
-                        gradient="from-blue-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900"
-                        iconBg="bg-gradient-to-br from-purple-500 to-purple-600"
+                        gradient="from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900"
+                        iconBg="bg-gradient-to-br from-orange-500 to-orange-600"
                     />
                 </div>
 
@@ -96,4 +96,3 @@ export default function RiceSales() {
         </AppLayout>
     );
 }
-

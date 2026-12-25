@@ -34,7 +34,7 @@ function SceneMobile() {
             <directionalLight position={[5, 5, 3]} intensity={0.8} />
             
             <FloatingBlob position={[0, 0, -1]} color="#93c5fd" scale={1} />
-            <FloatingBlob position={[1.5, -0.5, -2]} color="#a78bfa" scale={0.6} />
+            <FloatingBlob position={[1.5, -0.5, -2]} color="#ff923c" scale={0.6} />
         </>
     );
 }
