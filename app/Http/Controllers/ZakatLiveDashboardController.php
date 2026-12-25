@@ -176,7 +176,7 @@ class ZakatLiveDashboardController extends Controller
                 'model'  => Fidyah::class,
                 'field'  => 'amount',
                 'unit'   => 'Rp',
-                'color'  => 'purple',
+                'color'  => 'orange',
             ],
         ];
 

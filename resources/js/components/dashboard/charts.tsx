@@ -36,19 +36,24 @@ export interface Trend {
 }
 
 const categories = [
-    { type: ZAKAT_RICE_ID, name: 'Zakat Fitrah', color: '#7955ed' },
+    { type: ZAKAT_RICE_ID, name: 'Zakat Fitrah', color: 'var(--chart-1)' },
     {
         type: ZAKAT_MALL_ID,
         name: 'Zakat Mal',
-        color: '#37c4a0',
+        color: 'var(--chart-2)',
         key: 'zakat_mall',
     },
-    { type: INFAQ_ID, name: 'Infak/Sedekah', color: '#ffb54c', key: 'infaq' },
-    { type: FIDYAH_ID, name: 'Fidyah', color: '#fb809b', key: 'fidyah' },
+    {
+        type: INFAQ_ID,
+        name: 'Infak/Sedekah',
+        color: 'var(--chart-3)',
+        key: 'infaq',
+    },
+    { type: FIDYAH_ID, name: 'Fidyah', color: 'var(--chart-5)', key: 'fidyah' },
     {
         type: RICE_SALES_ID,
         name: 'Penjualan Beras',
-        color: '#619bff',
+        color: 'var(--chart-4)',
         key: 'rice_sales_amount',
     },
 ] as const;
@@ -65,7 +70,7 @@ const tooltipStyle = {
     background: 'var(--popover)',
     border: '1px solid var(--border)',
     fontSize: 13,
-    boxShadow: '0 6px 20px #19124b0d',
+    boxShadow: '0 6px 20px #4726080d',
 };
 
 export function Trends({ data }: { data: Trend[] }) {
@@ -73,7 +78,7 @@ export function Trends({ data }: { data: Trend[] }) {
     const reduced = useReducedMotion();
     const rice = tab === 'Beras';
     const key = rice ? 'rice_sales_quantity' : 'total_income';
-    const color = rice ? '#1fb696' : '#7651eb';
+    const color = rice ? '#1fb696' : 'var(--chart-1)';
     const empty = !data.some((point) => point[key] > 0);
     return (
         <section className="admin-panel min-w-0 overflow-x-clip">

@@ -10,7 +10,7 @@ export default function AuthSimpleLayout({
 }: PropsWithChildren<{ title?: string; description?: string }>) {
     return (
         <main className="admin-auth flex min-h-svh items-center justify-center bg-background p-4 sm:p-10">
-            <div className="w-full max-w-[440px] overflow-hidden rounded-3xl border bg-card shadow-xl shadow-indigo-950/5">
+            <div className="w-full max-w-[440px] overflow-hidden rounded-3xl border bg-card shadow-xl shadow-orange-950/5">
                 <img
                     src="/images/admin/senja.webp"
                     className="h-32 w-full object-cover object-right sm:h-40"

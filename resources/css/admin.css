@@ -6,50 +6,11 @@
     font-display: swap;
 }
 
-/* Inherit the same palette in Radix portals mounted outside the page. */
 html:has(.admin-main, .admin-auth, .live-board) body {
     font-family: 'DM Sans', system-ui, sans-serif;
 }
-html:has(.admin-main, .admin-auth, .live-board) {
-    --background: #f7f8fc;
-    --foreground: #201e39;
-    --card: #fff;
-    --card-foreground: var(--foreground);
-    --popover: var(--card);
-    --popover-foreground: var(--foreground);
-    --primary: #6744dd;
-    --primary-foreground: white;
-    --accent: #f0ecff;
-    --accent-foreground: #5634c8;
-    --secondary: var(--accent);
-    --secondary-foreground: var(--accent-foreground);
-    --muted: #f3f4f9;
-    --muted-foreground: #6d7087;
-    --border: #e6e7f0;
-    --input: #dbdcea;
-    --ring: #9375f6;
-    --sidebar: var(--card);
-    --sidebar-foreground: #51536b;
-    --sidebar-border: var(--border);
-    --sidebar-accent: var(--accent);
-    --sidebar-accent-foreground: var(--accent-foreground);
-    --sidebar-ring: var(--ring);
+html:has(.admin-main, .admin-auth) {
     --radius: 0.875rem;
-}
-
-html.dark:has(.admin-main, .admin-auth) {
-    --background: #131320;
-    --foreground: #f7f6ff;
-    --card: #1d1d30;
-    --muted: #282841;
-    --muted-foreground: #abaec9;
-    --border: #32324b;
-    --input: #404063;
-    --primary: #bcaaff;
-    --primary-foreground: #211548;
-    --accent: #332956;
-    --accent-foreground: #d4c8ff;
-    --sidebar-foreground: #c5c5db;
 }
 
 body:has(.admin-main) [data-slot='sidebar-wrapper'] {
@@ -79,9 +40,9 @@ body:has(.admin-main) [data-slot='sidebar-wrapper'] {
 }
 .admin-nav-link[data-active='true'] {
     color: white;
-    background: linear-gradient(105deg, #7553eb, #633cdb);
+    background: linear-gradient(105deg, #c34a04, #ab3b02);
     font-weight: 600;
-    box-shadow: 0 5px 12px #6744dd26;
+    box-shadow: 0 5px 12px #c34a0426;
 }
 .admin-header [data-slot='breadcrumb-page'] {
     font-weight: 700;
@@ -120,14 +81,14 @@ a:hover .elmuza-mark {
     width: 26%;
     height: 50%;
     border-radius: 70% 12% 70% 12%;
-    background: linear-gradient(#916bff, #5230ce);
+    background: linear-gradient(var(--apricot), var(--tangerine) 60%, #c34a04);
     transform-origin: bottom center;
 }
 .elmuza-mark::after {
     content: '';
     position: absolute;
     inset: 38%;
-    background: #ffbf54;
+    background: #ffbe32;
     border-radius: 50%;
     box-shadow: 0 0 0 2px var(--card);
 }
@@ -138,8 +99,8 @@ a:hover .elmuza-mark {
     border: 1px solid var(--border);
     border-radius: 1.15rem;
     box-shadow:
-        0 3px 8px #26215103,
-        0 1px 2px #26215103;
+        0 3px 8px #61360b03,
+        0 1px 2px #61360b03;
 }
 .admin-main > .p-4,
 .admin-main > .overflow-x-auto {
@@ -156,8 +117,8 @@ a:hover .elmuza-mark {
     container-type: inline-size;
 }
 .welcome-banner {
-    background: #e7e1ff;
-    color: #29224a;
+    background: #ffe8c6;
+    color: #422414;
     min-height: clamp(188px, 19cqw, 246px);
     padding: 1.75rem 3.25cqw;
 }
@@ -174,11 +135,11 @@ a:hover .elmuza-mark {
     max-width: 56%;
 }
 html.dark .welcome-banner {
-    color: #faf8ff;
-    background: #32295b;
+    color: var(--foreground);
+    background: #462712;
 }
 html.dark .banner-copy > div:first-of-type {
-    color: #ded7ff;
+    color: #ffe8c6;
 }
 html.dark .banner-landscape {
     filter: brightness(0.72) saturate(1.12);
@@ -210,7 +171,7 @@ html.dark .banner-landscape {
     );
 }
 .metric:nth-child(1) {
-    --tint: #9977ff29;
+    --tint: #ff832629;
 }
 .metric:nth-child(2) {
     --tint: #54dcbc26;
@@ -228,7 +189,7 @@ html.dark .banner-landscape {
     width: clamp(46px, 5cqw, 68px);
     aspect-ratio: 1;
     object-fit: contain;
-    filter: drop-shadow(0 5px 5px #2b164019);
+    filter: drop-shadow(0 5px 5px #59321919);
     transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.3, 1.5);
 }
 .metric:hover img {

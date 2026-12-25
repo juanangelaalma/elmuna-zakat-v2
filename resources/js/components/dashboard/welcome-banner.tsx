@@ -79,7 +79,7 @@ export function WelcomeBanner({ today }: { today: string }) {
                 <h1 className="font-bold tracking-[-.045em] wrap-anywhere">
                     Assalamu’alaikum, {auth.user.name.trim().split(/\s+/)[0]}!
                 </h1>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-[#55516e] sm:text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-[#68452d] sm:text-sm">
                     <CalendarDays className="size-4" />
                     <time dateTime={today}>
                         {date.toLocaleDateString('id-ID', {
@@ -97,7 +97,7 @@ export function WelcomeBanner({ today }: { today: string }) {
                 <div className="mt-3 flex flex-wrap gap-2.5">
                     <Button
                         asChild
-                        className="h-10 bg-[#6641dc] px-4 font-semibold text-white shadow-md shadow-purple-950/10 hover:bg-[#5833cb]"
+                        className="h-10 px-4 font-semibold shadow-md shadow-orange-950/10"
                     >
                         <Link href={transactionCreate()}>
                             <Plus />
@@ -106,7 +106,7 @@ export function WelcomeBanner({ today }: { today: string }) {
                     </Button>
                     <Button
                         asChild
-                        className="h-10 border border-white bg-white/85 px-4 font-semibold text-[#373052] hover:bg-white"
+                        className="h-10 border border-white bg-white/85 px-4 font-semibold text-[#422414] hover:bg-white"
                     >
                         <Link href={purchaseCreate()}>
                             <ShoppingCart />
