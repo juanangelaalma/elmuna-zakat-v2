@@ -6,7 +6,7 @@ import { autoOrderedNumber, formatCurrency, formatNumber } from '@/lib/utils';
 import { transactionCreate, transactions } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { DollarSign, Package, ShoppingCart } from 'lucide-react';
+import { DollarSign, Package, QrCode, ShoppingCart } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -90,12 +90,20 @@ export default function Transactions() {
                                     Daftar semua transaksi
                                 </p>
                             </div>
-                            <Link href={transactionCreate()} prefetch>
-                                <Button className="cursor-pointer">
-                                    <ShoppingCart className="mr-2 h-4 w-4" />
-                                    Transaksi Baru
-                                </Button>
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Link href="/pre-registrations">
+                                    <Button variant="outline" className="cursor-pointer">
+                                        <QrCode className="mr-2 h-4 w-4" />
+                                        Pra-Pendaftaran / QR
+                                    </Button>
+                                </Link>
+                                <Link href={transactionCreate()} prefetch>
+                                    <Button className="cursor-pointer">
+                                        <ShoppingCart className="mr-2 h-4 w-4" />
+                                        Transaksi Baru
+                                    </Button>
+                                </Link>
+                            </div>
                         </div>
                     </div>
 

@@ -26,6 +26,7 @@ import {
     MessageCircle,
     PackageOpen,
     Plus,
+    QrCode,
     ReceiptText,
     Settings2,
     ShoppingBag,
@@ -40,6 +41,11 @@ export const navigation = [
         title: 'Menu utama',
         items: [
             { title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
+            {
+                title: 'Pra-Pendaftaran',
+                href: '/pre-registrations',
+                icon: QrCode,
+            },
             { title: 'Transaksi', href: transactions().url, icon: ReceiptText },
             { title: 'Pembelian', href: purchases().url, icon: ShoppingCart },
             {
