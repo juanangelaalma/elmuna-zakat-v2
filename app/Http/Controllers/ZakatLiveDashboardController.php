@@ -101,7 +101,7 @@ class ZakatLiveDashboardController extends Controller
         $availableStock = max(0, $totalPurchased - $totalAllocated);
 
         $defaults    = DefaultValue::first();
-        $pricePerPkg = (float) $defaults->rice_sales_amount;
+        $pricePerPkg = (float) $defaults?->rice_sales_amount;
 
         return [
             'available_kg'          => round($availableStock, 1),

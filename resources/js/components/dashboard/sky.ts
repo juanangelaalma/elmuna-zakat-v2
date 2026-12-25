@@ -61,7 +61,7 @@ export function mountSky(
         const mesh = new Mesh(geometry, material);
         mesh.scale.setScalar(size);
         scene.add(mesh);
-        return { mesh, x, y, size };
+        return { mesh, x, y, size, home: { x, y, size } };
     });
     const tilt = { x: 0, y: 0, progress: 0 };
     function draw() {
@@ -109,6 +109,25 @@ export function mountSky(
         });
     };
     const reset = () => move();
+    // Tapping the sky sends the stars out from the pointer, then back into place.
+    const scatter = (event: PointerEvent) => {
+        const bounds = canvas.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width;
+        const y = (event.clientY - bounds.top) / bounds.height;
+        stars.forEach((star, index) => {
+            gsap.fromTo(
+                star,
+                { x, y, size: 0 },
+                {
+                    ...star.home,
+                    duration: 0.75 + index * 0.065,
+                    ease: 'power3.out',
+                    overwrite: true,
+                    onUpdate: draw,
+                },
+            );
+        });
+    };
     gsap.to(tilt, {
         progress: 1,
         duration: 1,
@@ -117,7 +136,10 @@ export function mountSky(
     });
     banner.addEventListener('pointermove', move);
     banner.addEventListener('pointerleave', reset);
+    canvas.addEventListener('pointerdown', scatter);
     return () => {
+        canvas.removeEventListener('pointerdown', scatter);
+        gsap.killTweensOf(stars);
         banner.removeEventListener('pointermove', move);
         banner.removeEventListener('pointerleave', reset);
         observer.disconnect();
