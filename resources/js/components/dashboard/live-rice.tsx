@@ -145,6 +145,7 @@ export function RiceTrend({ days }: { days: DailyRice[] }) {
                                 labelFormatter={(date) =>
                                     new Date(date).toLocaleDateString('id-ID', {
                                         dateStyle: 'medium',
+                                        timeZone: 'Asia/Jakarta',
                                     })
                                 }
                                 formatter={(value) => [

@@ -109,22 +109,25 @@ export function mountSky(
         });
     };
     const reset = () => move();
-    // Tapping the sky sends the stars out from the pointer, then back into place.
+    // Render the whole burst once per frame, even as the stars settle at different times.
+    let burst: gsap.core.Timeline | undefined;
     const scatter = (event: PointerEvent) => {
         const bounds = canvas.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width;
         const y = (event.clientY - bounds.top) / bounds.height;
+        burst?.kill();
+        const timeline = gsap.timeline({ onUpdate: draw });
+        burst = timeline;
         stars.forEach((star, index) => {
-            gsap.fromTo(
+            timeline.fromTo(
                 star,
                 { x, y, size: 0 },
                 {
                     ...star.home,
                     duration: 0.75 + index * 0.065,
                     ease: 'power3.out',
-                    overwrite: true,
-                    onUpdate: draw,
                 },
+                0,
             );
         });
     };
@@ -139,7 +142,7 @@ export function mountSky(
     canvas.addEventListener('pointerdown', scatter);
     return () => {
         canvas.removeEventListener('pointerdown', scatter);
-        gsap.killTweensOf(stars);
+        burst?.kill();
         banner.removeEventListener('pointermove', move);
         banner.removeEventListener('pointerleave', reset);
         observer.disconnect();

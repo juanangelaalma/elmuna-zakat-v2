@@ -109,7 +109,7 @@ function Summary({ today, overall }: LiveData) {
                             style={
                                 !unit
                                     ? {
-                                          fontSize: `min(2.15em, ${132 / value.length}cqw)`,
+                                          fontSize: `min(2.15em, calc(var(--money-width) / ${value.length}))`,
                                       }
                                     : undefined
                             }
@@ -224,7 +224,7 @@ function Recent({ items }: { items: Transaction[] }) {
                                     {name}
                                 </p>
                                 <p
-                                    className="truncate text-[0.91em] text-muted-foreground"
+                                    className="line-clamp-2 text-[0.91em] text-muted-foreground"
                                     title={types}
                                 >
                                     {types}
