@@ -7,10 +7,10 @@
 }
 
 /* Inherit the same palette in Radix portals mounted outside the page. */
-html:has(.admin-main, .admin-auth) body {
+html:has(.admin-main, .admin-auth, .live-board) body {
     font-family: 'DM Sans', system-ui, sans-serif;
 }
-html:has(.admin-main, .admin-auth) {
+html:has(.admin-main, .admin-auth, .live-board) {
     --background: #f7f8fc;
     --foreground: #201e39;
     --card: #fff;
