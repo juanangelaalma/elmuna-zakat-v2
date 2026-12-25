@@ -22,7 +22,9 @@ use App\Contracts\{
     WealthRepositoryInterface,
     WealthServiceInterface,
     ShiftHandoverRepositoryInterface,
-    ShiftHandoverServiceInterface
+    ShiftHandoverServiceInterface,
+    ZakatPreRegistrationRepositoryInterface,
+    ZakatPreRegistrationServiceInterface
 };
 use App\Repositories\{
     PurchaseRiceRepository,
@@ -34,7 +36,8 @@ use App\Repositories\{
     DonationRepository,
     FidyahRepository,
     WealthRepository,
-    ShiftHandoverRepository
+    ShiftHandoverRepository,
+    ZakatPreRegistrationRepository
 };
 use App\Services\{
     PurchaseRiceService,
@@ -46,7 +49,8 @@ use App\Services\{
     DonationService,
     FidyahService,
     WealthService,
-    ShiftHandoverService
+    ShiftHandoverService,
+    ZakatPreRegistrationService
 };
 
 use Illuminate\Support\ServiceProvider;
@@ -86,6 +90,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(ShiftHandoverRepositoryInterface::class, ShiftHandoverRepository::class);
         $this->app->bind(ShiftHandoverServiceInterface::class, ShiftHandoverService::class);
+
+        $this->app->bind(ZakatPreRegistrationRepositoryInterface::class, ZakatPreRegistrationRepository::class);
+        $this->app->bind(ZakatPreRegistrationServiceInterface::class, ZakatPreRegistrationService::class);
     }
 
     /**

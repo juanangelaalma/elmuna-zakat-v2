@@ -145,7 +145,7 @@ class TransactionRepository implements TransactionRepositoryInterface
 
     public function getLatestTransaction(): ?Transaction
     {
-        return Transaction::withTrashed()->orderBy('created_at', 'desc')->first();
+        return Transaction::withTrashed()->orderBy('created_at', 'desc')->orderBy('id', 'desc')->first();
     }
 
     public function getById(int $id): ?array
