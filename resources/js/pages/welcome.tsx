@@ -1,348 +1,735 @@
-import AnimatedIcon from '@/components/animated/AnimatedIcon';
-import CursorTracker from '@/components/animated/CursorTracker';
-import FloatingCard from '@/components/animated/FloatingCard';
-import GradientButton from '@/components/animated/GradientButton';
-import ParallaxSection from '@/components/animated/ParallaxSection';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '../../css/home.css';
+
 import AppLogo from '@/components/app-logo';
+import type { World, WorldFrame } from '@/components/home/world';
+import { formatCurrency } from '@/lib/utils';
 import { dashboard, login, register } from '@/routes';
-import { type SharedData } from '@/types';
+import type { PreRegistrationCalculatorConfig, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { motion } from 'framer-motion';
-import { ArrowRight, BarChart3, LucideProps, QrCode, Search, Shield, Sparkles, Zap } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { Minus, Plus, Volume2, VolumeX } from 'lucide-react';
+import QRCode from 'qrcode';
+import { useEffect, useRef, useState } from 'react';
 
-const Hero3DScene = lazy(() => import('@/components/three/Hero3DScene'));
-const Hero3DSceneMobile = lazy(() => import('@/components/three/Hero3DSceneMobile'));
+const NIAT = [
+    {
+        name: 'Fitrah',
+        text: 'Beras untuk setiap anggota keluarga. Bawa dari rumah atau beli di masjid.',
+    },
+    {
+        name: 'Mal',
+        text: 'Zakat dari harta yang sudah mencapai nisab dan haul.',
+    },
+    {
+        name: 'Fidyah',
+        text: 'Pengganti puasa bagi yang tidak mampu menjalankannya, dihitung per hari.',
+    },
+    {
+        name: 'Infaq',
+        text: 'Infaq dan sedekah sukarela, berupa uang atau beras.',
+    },
+];
 
-interface FeatureProps {
-    icon: React.ComponentType<LucideProps>;
-    title: string;
-    description: string;
-    delay: number;
-}
+const STEPS = [
+    {
+        title: 'Isi dari rumah',
+        text: 'Tulis nama, alamat, dan jumlah anggota keluarga.',
+    },
+    {
+        title: 'Simpan tiketnya',
+        text: 'Kode QR langsung muncul begitu kamu selesai mendaftar.',
+    },
+    {
+        title: 'Tunjukkan ke amil',
+        text: 'Amil memindai tiketmu, lalu mencatat zakat yang kamu serahkan.',
+    },
+];
 
-function Feature({ icon: Icon, title, description, delay }: FeatureProps) {
-    return (
-        <FloatingCard delay={delay} className="group">
-            <div className="mb-4 inline-flex rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 p-3">
-                <AnimatedIcon icon={Icon} size={24} animation="float" className="text-primary" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
-        </FloatingCard>
+const GREETINGS = [
+    'Gulir ya, aku ikut lari!',
+    'Aku bantu takar berasnya.',
+    'Colek ketupatnya!',
+    'Simpan, ya!',
+    'Alhamdulillah, sampai!',
+];
+const POKES = ['Meong!', 'Hap!', 'Hehe, geli.', 'Lagi, lagi!'];
+const MAX_PEOPLE = 20;
+
+const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+
+export default function Welcome({
+    canRegister = true,
+    calculator,
+}: {
+    canRegister?: boolean;
+    calculator: PreRegistrationCalculatorConfig;
+}) {
+    const { auth } = usePage<SharedData>().props;
+    const root = useRef<HTMLDivElement>(null);
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const catButton = useRef<HTMLButtonElement>(null);
+    const bubble = useRef<HTMLParagraphElement>(null);
+    const count = useRef<HTMLOutputElement>(null);
+    const world = useRef<World | null>(null);
+    const pokes = useRef(0);
+
+    const [people, setPeople] = useState(4);
+    const [picked, setPicked] = useState(0);
+    const [step, setStep] = useState(0);
+    const [stop, setStop] = useState(0);
+    const [sound, setSoundOn] = useState(false);
+    const [line, setLine] = useState<string | null>(null);
+
+    const { defaults, rice_options: riceOptions } = calculator;
+    const riceFrom = Math.min(
+        ...(riceOptions.length
+            ? riceOptions.map((option) => option.price_per_person)
+            : [defaults.rice_sales_amount]),
     );
-}
 
-export default function WelcomeNew({ canRegister = true }: { canRegister?: boolean }) {
-    const { auth, config } = usePage<SharedData>().props;
-    const [isMobile, setIsMobile] = useState(false);
-
+    // The road: canvas world plus the scroll position that drives it.
     useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 1024);
+        const page = root.current!;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        gsap.registerPlugin(ScrollTrigger, SplitText);
+
+        const stops = gsap.utils.toArray<HTMLElement>('[data-stop]', page);
+        const ketupatButtons = gsap.utils.toArray<HTMLElement>(
+            '[data-ketupat]',
+            page,
+        );
+        let alive = true;
+        let progress = 0;
+        let steps = 0;
+        let bounds: { from: number; to: number }[] = [];
+
+        const measure = () => {
+            const vh = window.innerHeight;
+            bounds = stops.map((el) => {
+                const top = el.getBoundingClientRect().top + window.scrollY;
+                return { from: top, to: top + el.offsetHeight - vh };
+            });
         };
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
+        const update = () => {
+            const y = window.scrollY;
+            progress = 0;
+            for (let i = 0; i < bounds.length - 1; i++) {
+                const gap = bounds[i + 1].from - bounds[i].to;
+                progress += gsap.utils.clamp(0, 1, (y - bounds[i].to) / gap);
+            }
+            const { from, to } = bounds[3];
+            steps = gsap.utils.clamp(0, 1, (y - from) / (to - from));
+            world.current?.setProgress(progress);
+            world.current?.setSteps(steps);
+            setStop(Math.round(progress));
+            setStep(steps < 0.3 ? 0 : steps < 0.62 ? 1 : 2);
+        };
+
+        const place = ({ cat, ketupat, running, progress: p }: WorldFrame) => {
+            const h = cat.size * 3.5;
+            gsap.set(catButton.current, {
+                xPercent: -50,
+                yPercent: -26,
+                x: cat.x,
+                y: cat.y,
+                width: h * 0.52,
+                height: h * 0.95,
+            });
+            // Beside the head when there is room, above it on phones.
+            const beside = window.innerWidth > 760;
+            gsap.set(bubble.current, {
+                x: beside
+                    ? cat.x + h * 0.27
+                    : Math.min(cat.x, window.innerWidth - 230),
+                y: beside ? cat.y : cat.y - h * 0.36,
+                autoAlpha: running ? 0 : 1,
+            });
+            const near = Math.max(0, 1 - Math.abs(p - 2) * 3.2);
+            ketupatButtons.forEach((el, i) => {
+                gsap.set(el, {
+                    xPercent: -50,
+                    yPercent: -50,
+                    x: ketupat[i].x,
+                    y: ketupat[i].y,
+                    width: ketupat[i].size * 1.9,
+                    height: ketupat[i].size * 1.9,
+                    opacity: near,
+                    pointerEvents: near > 0.5 ? 'auto' : 'none',
+                });
+            });
+        };
+
+        const start = async () => {
+            const [{ createWorld }] = await Promise.all([
+                import('@/components/home/world'),
+                // The 3D ticket draws its label with these faces.
+                document.fonts.load('150px "Bagel Fat One"', 'Tiket'),
+                document.fonts.load(
+                    '600 62px "Plus Jakarta Sans Variable"',
+                    'M',
+                ),
+            ]);
+            if (!alive || !canvas.current) return;
+            const { modules } = QRCode.create(
+                `${window.location.origin}/daftar-zakat`,
+                { errorCorrectionLevel: 'L' },
+            );
+            const rows = Array.from({ length: modules.size }, (_, y) =>
+                Array.from(
+                    { length: modules.size },
+                    (_, x) => modules.data[y * modules.size + x] === 1,
+                ),
+            );
+            world.current = createWorld(canvas.current, {
+                modules: rows,
+                reduced,
+                onFrame: place,
+                onReady: () => {
+                    page.dataset.scene = 'ready';
+                    gsap.delayedCall(1.1, () => world.current?.act('wave'));
+                },
+            });
+            world.current.setPeople(4, 0);
+            update();
+        };
+        start().catch(() => {
+            // No WebGL: the page falls back to flat colour and a still cat.
+            page.dataset.scene = 'flat';
+        });
+
+        const context = gsap.context(() => {
+            ScrollTrigger.create({
+                trigger: page,
+                start: 0,
+                end: 'max',
+                onRefresh: () => {
+                    measure();
+                    update();
+                },
+                onUpdate: update,
+            });
+            measure();
+            update();
+
+            const header = page.querySelector('header');
+            let last = window.scrollY;
+            ScrollTrigger.create({
+                start: 0,
+                end: 'max',
+                onUpdate: () => {
+                    const y = window.scrollY;
+                    if (Math.abs(y - last) < 8) return;
+                    header?.classList.toggle('is-away', y > last && y > 120);
+                    last = y;
+                },
+            });
+
+            if (reduced) return;
+
+            gsap.set('h1', { visibility: 'hidden' });
+            document.fonts.ready.then(() => {
+                if (!alive) return;
+                context.add(() => {
+                    const letters: HTMLElement[] = [];
+                    gsap.utils
+                        .toArray<HTMLElement>('[data-split]', page)
+                        .forEach((heading, index) => {
+                            const split = SplitText.create(heading, {
+                                type: 'words,chars',
+                                charsClass: 'letter',
+                            });
+                            letters.push(...(split.chars as HTMLElement[]));
+                            gsap.from(split.chars, {
+                                yPercent: 115,
+                                rotate: () => gsap.utils.random(-28, 28),
+                                scaleY: 0.3,
+                                opacity: 0,
+                                duration: 1.1,
+                                ease: 'elastic.out(1, .55)',
+                                stagger: 0.024,
+                                delay: index ? 0 : 0.15,
+                                scrollTrigger: index
+                                    ? {
+                                          trigger: heading,
+                                          start: 'top 82%',
+                                          toggleActions:
+                                              'play none none reverse',
+                                      }
+                                    : undefined,
+                            });
+                        });
+                    gsap.set('h1', { visibility: 'visible' });
+
+                    // Letters hop as the pointer brushes past them.
+                    const resting = new WeakSet<Element>();
+                    const brush = (event: PointerEvent) => {
+                        for (const letter of letters) {
+                            if (resting.has(letter)) continue;
+                            const r = letter.getBoundingClientRect();
+                            if (r.bottom < 0 || r.top > window.innerHeight)
+                                continue;
+                            const d = Math.hypot(
+                                event.clientX - (r.left + r.width / 2),
+                                event.clientY - (r.top + r.height / 2),
+                            );
+                            if (d > r.height * 0.52) continue;
+                            resting.add(letter);
+                            gsap.timeline({
+                                onComplete: () => void resting.delete(letter),
+                            })
+                                .to(letter, {
+                                    y: -r.height * 0.2,
+                                    scaleY: 1.14,
+                                    rotate: gsap.utils.random(-9, 9),
+                                    duration: 0.14,
+                                    ease: 'power2.out',
+                                })
+                                .to(letter, {
+                                    y: 0,
+                                    scaleY: 1,
+                                    rotate: 0,
+                                    duration: 0.9,
+                                    ease: 'elastic.out(1, .35)',
+                                });
+                        }
+                    };
+                    window.addEventListener('pointermove', brush);
+                    return () =>
+                        window.removeEventListener('pointermove', brush);
+                });
+            });
+
+            gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((el) =>
+                gsap.from(el, {
+                    y: 36,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    delay: el.closest('#rumah') ? 0.55 : 0,
+                    scrollTrigger: el.closest('#rumah')
+                        ? undefined
+                        : { trigger: el, start: 'top 90%' },
+                }),
+            );
+        }, page);
+
+        // Buttons lean toward the pointer and squash under a press.
+        const undo: (() => void)[] = [];
+        if (!reduced)
+            gsap.utils
+                .toArray<HTMLElement>('[data-magnet]', page)
+                .forEach((el) => {
+                    const x = gsap.quickTo(el, 'x', {
+                        duration: 0.5,
+                        ease: 'power3.out',
+                    });
+                    const y = gsap.quickTo(el, 'y', {
+                        duration: 0.5,
+                        ease: 'power3.out',
+                    });
+                    const lean = (e: PointerEvent) => {
+                        if (e.pointerType === 'touch') return;
+                        const r = el.getBoundingClientRect();
+                        x((e.clientX - r.left - r.width / 2) * 0.22);
+                        y((e.clientY - r.top - r.height / 2) * 0.32);
+                    };
+                    const press = () =>
+                        gsap.to(el, {
+                            scaleX: 1.05,
+                            scaleY: 0.86,
+                            duration: 0.1,
+                            overwrite: 'auto',
+                        });
+                    const release = () => {
+                        gsap.to(el, {
+                            scaleX: 1,
+                            scaleY: 1,
+                            duration: 0.8,
+                            ease: 'elastic.out(1.2, .35)',
+                            overwrite: 'auto',
+                        });
+                    };
+                    const leave = () => {
+                        x(0);
+                        y(0);
+                        release();
+                    };
+                    el.addEventListener('pointermove', lean);
+                    el.addEventListener('pointerdown', press);
+                    el.addEventListener('pointerup', release);
+                    el.addEventListener('pointerleave', leave);
+                    undo.push(() => {
+                        el.removeEventListener('pointermove', lean);
+                        el.removeEventListener('pointerdown', press);
+                        el.removeEventListener('pointerup', release);
+                        el.removeEventListener('pointerleave', leave);
+                    });
+                });
+
+        const move = (event: PointerEvent) =>
+            world.current?.move(event.clientX, event.clientY);
+        // `click` rather than `pointerdown`, so a touch scroll never counts as a tap.
+        const poke = (event: MouseEvent) => {
+            if ((event.target as Element).closest('a, button, footer')) return;
+            world.current?.poke(event.clientX, event.clientY);
+            navigator.vibrate?.(12);
+        };
+        window.addEventListener('pointermove', move, { passive: true });
+        window.addEventListener('click', poke);
+
+        return () => {
+            alive = false;
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('click', poke);
+            undo.forEach((fn) => fn());
+            context.revert();
+            world.current?.dispose();
+            world.current = null;
+        };
     }, []);
 
+    // The cat greets every stop, then goes quiet.
+    const speech = line ?? GREETINGS[stop];
+    useEffect(() => {
+        if (!bubble.current) return;
+        const tween = gsap.timeline();
+        tween
+            .fromTo(
+                bubble.current.firstElementChild,
+                { scale: 0.4, opacity: 0, rotate: -6 },
+                {
+                    scale: 1,
+                    opacity: 1,
+                    rotate: 0,
+                    duration: 0.6,
+                    ease: 'elastic.out(1.1, .5)',
+                },
+            )
+            .to(
+                bubble.current.firstElementChild,
+                { scale: 0.7, opacity: 0, duration: 0.25, ease: 'power2.in' },
+                line ? 1.4 : 5,
+            );
+        return () => void tween.kill();
+    }, [speech, line]);
+
+    const changePeople = (change: number) => {
+        const next = people + change;
+        gsap.killTweensOf(count.current);
+        if (next < 1 || next > MAX_PEOPLE) {
+            world.current?.act('sad');
+            say(
+                next < 1
+                    ? 'Minimal satu orang, ya.'
+                    : 'Lebih banyak? Tulis di formulir, ya.',
+            );
+            gsap.fromTo(
+                count.current,
+                { x: -9, yPercent: 0, scaleY: 1 },
+                { x: 0, duration: 0.6, ease: 'elastic.out(1.4, .2)' },
+            );
+            return;
+        }
+        setPeople(next);
+        world.current?.setPeople(next, change);
+        navigator.vibrate?.(10);
+        gsap.fromTo(
+            count.current,
+            { yPercent: change > 0 ? 35 : -35, scaleY: 0.6, x: 0 },
+            {
+                yPercent: 0,
+                scaleY: 1,
+                duration: 0.7,
+                ease: 'elastic.out(1.1, .4)',
+            },
+        );
+    };
+
+    const say = (text: string) => {
+        setLine(text);
+        gsap.delayedCall(1.8, () =>
+            setLine((current) => (current === text ? null : current)),
+        );
+    };
+
+    const petCat = () => {
+        pokes.current++;
+        if (pokes.current % 5 === 0) {
+            world.current?.celebrate();
+            say('Hujan beras!');
+            return;
+        }
+        world.current?.act('jump');
+        say(POKES[(pokes.current - 1) % POKES.length]);
+    };
+
+    const pick = (index: number) => {
+        setPicked(index);
+        world.current?.pick(index);
+        navigator.vibrate?.(10);
+    };
+
+    const toggleSound = () => {
+        const next = !sound;
+        setSoundOn(next);
+        world.current?.setSound(next);
+    };
+
     return (
-        <>
-            <Head title="Welcome">
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700"
-                    rel="stylesheet"
+        <div
+            ref={root}
+            className="home"
+            data-scene="loading"
+            data-tone={stop === 0 ? 'day' : 'night'}
+        >
+            <Head title="Zakat Ramadan Masjid Al Munawwar">
+                <meta
+                    name="description"
+                    content="Pra-pendaftaran zakat Ramadan 1448 H Masjid Al Munawwar. Hitung takaran, daftar tanpa akun, dan bawa tiket QR ke amil."
                 />
             </Head>
 
-            <CursorTracker />
+            <canvas ref={canvas} className="home-canvas" aria-hidden="true" />
+            <button
+                ref={catButton}
+                type="button"
+                className="home-cat"
+                aria-label="Sapa kucing penjaga zakat"
+                onClick={petCat}
+            />
+            <p ref={bubble} className="home-bubble" aria-hidden="true">
+                <span>{speech}</span>
+            </p>
 
-            <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-background via-background to-muted/30">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(0.78_0.14_60/0.15),transparent_50%)]" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,oklch(0.72_0.13_40/0.1),transparent_50%)]" />
+            <header className="home-header">
+                <Link
+                    href="/"
+                    aria-label="Beranda ElMuza"
+                    className="home-logo"
+                >
+                    <AppLogo />
+                </Link>
+                <nav aria-label="Navigasi utama">
+                    <button
+                        type="button"
+                        className="home-link home-sound"
+                        aria-pressed={sound}
+                        onClick={toggleSound}
+                    >
+                        {sound ? (
+                            <Volume2 aria-hidden="true" />
+                        ) : (
+                            <VolumeX aria-hidden="true" />
+                        )}
+                        <span className="home-link-label">Suara</span>
+                    </button>
+                    <Link href="/informasi-zakat" className="home-link is-wide">
+                        Informasi zakat
+                    </Link>
+                    <Link href="/daftar-zakat/cek-status" className="home-link">
+                        Cek status
+                    </Link>
+                    <Link
+                        href={auth.user ? dashboard() : login()}
+                        className="home-link is-wide"
+                    >
+                        {auth.user ? 'Dashboard' : 'Masuk'}
+                    </Link>
+                </nav>
+            </header>
 
-                <header className="relative z-10 px-6 pt-8 lg:px-8">
-                    <nav className="mx-auto flex max-w-7xl items-center justify-between">
-                        <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.6 }}
-                            className="flex items-center gap-2"
-                        >
-                            <AppLogo />
-                        </motion.div>
-
-                        <motion.div
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.6 }}
-                            className="flex items-center gap-3"
-                        >
-                            <Link href="/daftar-zakat">
-                                <motion.button
-                                    whileHover={{ scale: 1.03 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className="hidden rounded-xl px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-accent sm:inline-flex sm:items-center sm:gap-1.5"
-                                >
-                                    <QrCode className="h-4 w-4" />
-                                    Pra-Pendaftaran
-                                </motion.button>
-                            </Link>
-                            <Link href="/daftar-zakat/cek-status">
-                                <motion.button
-                                    whileHover={{ scale: 1.03 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className="hidden rounded-xl px-4 py-2 text-sm font-medium text-foreground transition-colors hover:text-primary md:inline-flex md:items-center md:gap-1.5"
-                                >
-                                    <Search className="h-4 w-4" />
-                                    Cek Status
-                                </motion.button>
-                            </Link>
-                            {auth.user ? (
-                                <Link href={dashboard()}>
-                                    <GradientButton variant="primary">
-                                        Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-                                    </GradientButton>
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link href={login()}>
-                                        <motion.button
-                                            whileHover={{ scale: 1.05 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            className="rounded-xl px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
-                                        >
-                                            Masuk
-                                        </motion.button>
-                                    </Link>
-                                    {canRegister && (
-                                        <Link href={register()}>
-                                            <GradientButton variant="primary">Daftar</GradientButton>
-                                        </Link>
-                                    )}
-                                </>
-                            )}
-                        </motion.div>
-                    </nav>
-                </header>
-
-                <section className="relative z-10 px-6 py-16 lg:px-8 lg:py-24">
-                    <div className="mx-auto max-w-7xl">
-                        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-                            <div>
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6, delay: 0.2 }}
-                                    className="mb-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 px-4 py-2 text-sm font-medium text-primary"
-                                >
-                                    <Sparkles className="h-4 w-4" />
-                                    <span>Masjid Al Munawwar</span>
-                                </motion.div>
-
-                                <motion.h1
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6, delay: 0.3 }}
-                                    className="mb-6 text-5xl font-bold leading-tight lg:text-7xl"
-                                >
-                                    <span className="bg-gradient-to-r from-foreground via-primary to-accent-foreground bg-clip-text text-transparent">
-                                        ElMuza
-                                    </span>
-                                    <br />
-                                </motion.h1>
-
-                                <motion.p
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6, delay: 0.4 }}
-                                    className="mb-8 text-lg text-muted-foreground leading-relaxed lg:text-xl"
-                                >
-                                    Sistem manajemen zakat digital untuk Masjid Al Munawwar.
-                                    Dikembangkan oleh Remas Al Munawwar untuk memudahkan pengelolaan
-                                    zakat, infaq, dan sedekah dengan teknologi modern.
-                                </motion.p>
-
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.6, delay: 0.5 }}
-                                    className="flex flex-col gap-3 sm:flex-row sm:flex-wrap"
-                                >
-                                    <Link href="/daftar-zakat">
-                                        <GradientButton variant="primary" className="w-full sm:w-auto">
-                                            <QrCode className="mr-2 h-5 w-5" />
-                                            Pra-Pendaftaran Zakat 1448 H
-                                            <ArrowRight className="ml-2 h-5 w-5" />
-                                        </GradientButton>
-                                    </Link>
-                                    <Link href="/daftar-zakat/cek-status">
-                                        <motion.button
-                                            whileHover={{ scale: 1.02 }}
-                                            whileTap={{ scale: 0.98 }}
-                                            className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/50 sm:w-auto"
-                                        >
-                                            <Search className="h-4 w-4 text-primary" />
-                                            Cek Status &amp; Tiket QR
-                                        </motion.button>
-                                    </Link>
-                                    <Link href="/informasi-zakat" className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary hover:bg-accent">
-                                        Informasi Zakat Ramadan
-                                    </Link>
-                                    {auth.user ? (
-                                        <Link href={dashboard()}>
-                                            <motion.button
-                                                whileHover={{ scale: 1.02 }}
-                                                whileTap={{ scale: 0.98 }}
-                                                className="inline-flex h-full w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-accent sm:w-auto"
-                                            >
-                                                Buka Dashboard Amil
-                                            </motion.button>
-                                        </Link>
-                                    ) : null}
-                                </motion.div>
-
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    transition={{ duration: 0.6, delay: 0.7 }}
-                                    className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8"
-                                >
-                                    <div className="text-sm text-muted-foreground">
-                                        <span className="font-semibold text-foreground">Dikembangkan oleh:</span>
-                                        <br />
-                                        <span className="text-base font-medium text-primary">Remas Al Munawwar</span>
-                                    </div>
-                                    <div className="hidden h-12 w-px bg-border sm:block" />
-                                    <div className="text-sm text-muted-foreground">
-                                        <span className="font-semibold text-foreground">Untuk:</span>
-                                        <br />
-                                        <span className="text-base font-medium text-accent-foreground">Masjid Al Munawwar</span>
-                                    </div>
-                                </motion.div>
-                            </div>
-
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.8, delay: 0.4 }}
-                                className="relative h-[400px] lg:h-[600px]"
+            <main>
+                <section id="rumah" data-stop className="stop stop-hero">
+                    <h1 data-split>Yuk, antar zakat ke masjid</h1>
+                    <div className="hero-side">
+                        <p data-rise className="lead">
+                            Daftar dari rumah, simpan tiket QR‑nya, lalu
+                            serahkan zakatmu ke amil Masjid Al Munawwar. Tanpa
+                            akun.
+                        </p>
+                        <div data-rise className="actions">
+                            <Link
+                                href="/daftar-zakat"
+                                className="cta"
+                                data-magnet
                             >
-                                <Suspense
-                                    fallback={
-                                        <div className="flex h-full items-center justify-center">
-                                            <motion.div
-                                                animate={{ rotate: 360 }}
-                                                transition={{ duration: 1, repeat: Infinity as number, ease: 'linear' as const }}
-                                                className="h-12 w-12 rounded-full border-4 border-primary/20 border-t-primary"
-                                            />
-                                        </div>
-                                    }
-                                >
-                                    {isMobile ? (
-                                        <Hero3DSceneMobile className="h-full w-full" />
-                                    ) : (
-                                        <Hero3DScene className="h-full w-full" />
-                                    )}
-                                </Suspense>
-                            </motion.div>
+                                <span>Daftar zakat 1448 H</span>
+                            </Link>
+                            <Link
+                                href="/daftar-zakat/cek-status"
+                                className="cta is-quiet"
+                                data-magnet
+                            >
+                                <span>Cek status tiket</span>
+                            </Link>
+                        </div>
+                    </div>
+                    <img
+                        className="flat-cat"
+                        src="/images/home/kucing-diam.webp"
+                        alt=""
+                    />
+                </section>
+
+                <section id="takaran" data-stop className="stop stop-side">
+                    <div className="panel">
+                        <h2 data-split>Ada berapa orang di rumah?</h2>
+                        <div
+                            data-rise
+                            className="stepper"
+                            role="group"
+                            aria-label="Jumlah orang"
+                        >
+                            <button
+                                type="button"
+                                aria-label="Kurangi satu orang"
+                                onClick={() => changePeople(-1)}
+                                data-magnet
+                            >
+                                <Minus aria-hidden="true" />
+                            </button>
+                            <output ref={count}>{people}</output>
+                            <button
+                                type="button"
+                                aria-label="Tambah satu orang"
+                                onClick={() => changePeople(1)}
+                                data-magnet
+                            >
+                                <Plus aria-hidden="true" />
+                            </button>
+                            <p className="result" aria-live="polite">
+                                {number.format(people * defaults.rice_quantity)}{' '}
+                                {defaults.unit} beras
+                            </p>
+                        </div>
+                        <p data-rise className="lead">
+                            Takaran zakat fitrah{' '}
+                            {number.format(defaults.rice_quantity)}{' '}
+                            {defaults.unit} per orang. Bawa beras sendiri, atau
+                            beli di masjid mulai {formatCurrency(riceFrom)} per
+                            orang.
+                        </p>
+                        <div data-rise className="actions">
+                            <Link
+                                href="/daftar-zakat"
+                                className="cta"
+                                data-magnet
+                            >
+                                <span>Daftar zakat fitrah</span>
+                            </Link>
                         </div>
                     </div>
                 </section>
 
-                <ParallaxSection offset={30}>
-                    <section className="relative z-10 px-6 py-16 lg:px-8 lg:py-24">
-                        <div className="mx-auto max-w-7xl">
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6 }}
-                                className="mb-12 text-center"
+                <section id="jenis" data-stop className="stop stop-top">
+                    <h2 data-split>Empat niat, satu pintu</h2>
+                    <p className="niat" aria-live="polite">
+                        <strong>{NIAT[picked].name}.</strong>{' '}
+                        {NIAT[picked].text}
+                    </p>
+                    <div
+                        className="ketupat-row"
+                        role="group"
+                        aria-label="Jenis zakat"
+                    >
+                        {NIAT.map((niat, index) => (
+                            <button
+                                key={niat.name}
+                                type="button"
+                                data-ketupat
+                                className="ketupat"
+                                aria-pressed={picked === index}
+                                onClick={() => pick(index)}
+                                onFocus={(event) => {
+                                    if (
+                                        stop !== 2 &&
+                                        event.target.matches(':focus-visible')
+                                    )
+                                        document
+                                            .getElementById('jenis')
+                                            ?.scrollIntoView();
+                                }}
                             >
-                                <h2 className="mb-4 text-4xl font-bold lg:text-5xl">
-                                    <span className="bg-gradient-to-r from-primary to-accent-foreground bg-clip-text text-transparent">
-                                        Fitur Sistem
-                                    </span>
-                                </h2>
-                                <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-                                    Sistem lengkap untuk pengelolaan zakat, infaq, dan sedekah di Masjid Al Munawwar
-                                </p>
-                            </motion.div>
+                                <span>{niat.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
 
-                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                <Feature
-                                    icon={Zap}
-                                    title="Mudah Digunakan"
-                                    description="Interface yang intuitif memudahkan pengurus dalam mencatat dan mengelola data zakat"
-                                    delay={0.1}
-                                />
-                                <Feature
-                                    icon={Shield}
-                                    title="Data Terjaga"
-                                    description="Sistem keamanan yang baik menjaga data muzakki dan transaksi dengan aman"
-                                    delay={0.2}
-                                />
-                                <Feature
-                                    icon={BarChart3}
-                                    title="Laporan Lengkap"
-                                    description="Dashboard dengan visualisasi data untuk memudahkan monitoring dan pelaporan"
-                                    delay={0.3}
-                                />
-                            </div>
-                        </div>
-                    </section>
-                </ParallaxSection>
-
-                <ParallaxSection offset={50}>
-                    <section className="relative z-10 px-6 py-16 lg:px-8">
-                        <div className="mx-auto max-w-4xl">
-                            <FloatingCard className="bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 p-12 text-center">
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.6 }}
-                                >
-                                    <h2 className="mb-4 text-3xl font-bold lg:text-4xl">
-                                        Tentang Sistem Ini
-                                    </h2>
-                                    <p className="mb-8 text-lg text-muted-foreground leading-relaxed">
-                                        ElMuza adalah sistem manajemen zakat digital yang dikembangkan
-                                        khusus untuk Masjid Al Munawwar oleh tim Remas Al Munawwar.
-                                        Sistem ini tidak diperjualbelikan dan merupakan bagian dari upaya
-                                        meningkatkan pelayanan kepada jamaah dalam pengelolaan zakat, infaq, dan sedekah.
-                                    </p>
-                                    {!auth.user && (
-                                        <Link href={login()}>
-                                            <GradientButton variant="primary">
-                                                Akses Sistem <ArrowRight className="ml-2 h-5 w-5" />
-                                            </GradientButton>
-                                        </Link>
-                                    )}
-                                </motion.div>
-                            </FloatingCard>
-                        </div>
-                    </section>
-                </ParallaxSection>
-
-                <footer className="relative z-10 border-t border-border/50 px-6 py-8 lg:px-8">
-                    <div className="mx-auto max-w-7xl">
-                        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-                            <div className="flex items-center gap-2">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent-foreground">
-                                    <Sparkles className="h-4 w-4 text-primary-foreground" />
-                                </div>
-                                <span className="font-semibold text-foreground">ElMuza</span>
-                            </div>
-                            <p className="text-sm text-muted-foreground text-center">
-                                © 2024 Masjid Al Munawwar. Developed by Remas Al Munawwar
-                            </p>
+                <section id="tiket" data-stop className="stop-tall">
+                    <div className="stop stop-side">
+                        <div className="panel">
+                            <h2 data-split>Tiga langkah, beres</h2>
+                            <ol className="steps">
+                                {STEPS.map(({ title, text }, index) => (
+                                    <li
+                                        key={title}
+                                        className={
+                                            index === step ? 'is-on' : ''
+                                        }
+                                    >
+                                        <h3>{title}</h3>
+                                        <p>{text}</p>
+                                    </li>
+                                ))}
+                            </ol>
                         </div>
                     </div>
-                </footer>
-            </div>
-        </>
+                </section>
+
+                <section id="masjid" data-stop className="stop stop-top">
+                    <h2 data-split>Sampai di Al Munawwar</h2>
+                    <p data-rise className="niat">
+                        Daftarkan zakatmu sekarang, lalu datang membawa
+                        tiketnya.
+                    </p>
+                    <div data-rise className="actions">
+                        <Link
+                            href="/daftar-zakat"
+                            className="cta is-gold"
+                            data-magnet
+                        >
+                            <span>Daftar zakat 1448 H</span>
+                        </Link>
+                        <Link
+                            href="/informasi-zakat"
+                            className="cta is-quiet"
+                            data-magnet
+                        >
+                            <span>Jadwal dan lokasi</span>
+                        </Link>
+                    </div>
+                </section>
+            </main>
+
+            <footer className="home-footer">
+                <div>
+                    <p>
+                        ElMuza dibuat oleh Remas Al Munawwar untuk jamaah Masjid
+                        Al Munawwar, dan tidak diperjualbelikan.
+                    </p>
+                    <nav aria-label="Tautan lain">
+                        <Link href="/daftar-zakat">Daftar zakat</Link>
+                        <Link href="/daftar-zakat/cek-status">Cek status</Link>
+                        <Link href="/informasi-zakat">Informasi zakat</Link>
+                        <a href="/zakat-live">Zakat Live</a>
+                        {auth.user ? (
+                            <Link href={dashboard()}>Dashboard</Link>
+                        ) : (
+                            <>
+                                <Link href={login()}>Masuk amil</Link>
+                                {canRegister && (
+                                    <Link href={register()}>Buat akun</Link>
+                                )}
+                            </>
+                        )}
+                    </nav>
+                </div>
+            </footer>
+        </div>
     );
 }

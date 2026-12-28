@@ -1,0 +1,700 @@
+/* Landing page. Colours come from the cat: peci, koko, fur, sarung, thread. */
+.home {
+    --peci: #1d1b18;
+    --koko: #fff1d6;
+    --fur: #ee8a37;
+    --sarung: #23512f;
+    --thread: #f3c567;
+    --ink: var(--koko);
+    --display: 'Bagel Fat One', system-ui, sans-serif;
+    --gutter: clamp(1.25rem, 5vw, 5rem);
+    --tenun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='none' stroke='%23f3c567' stroke-width='1.6'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8.5 19.5 14 14 19.5 8.5 14Z'/%3E%3Cpath d='M0 4V0h4M24 0h4v4M28 24v4h-4M4 28H0v-4'/%3E%3C/svg%3E");
+
+    position: relative;
+    overflow-x: clip;
+    background: var(--fur);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.home ::selection {
+    background: var(--peci);
+    color: var(--thread);
+}
+
+.home :focus-visible {
+    outline: 3px solid var(--thread);
+    outline-offset: 4px;
+}
+
+.home[data-tone='day'] :focus-visible {
+    outline-color: var(--peci);
+}
+
+.home-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    opacity: 0;
+    transition: opacity 0.9s;
+}
+
+.home[data-scene='ready'] .home-canvas {
+    opacity: 1;
+}
+
+/* The page scrolls over the canvas; only real controls and text take the pointer. */
+.home main {
+    position: relative;
+    pointer-events: none;
+}
+
+.home main :is(a, button) {
+    pointer-events: auto;
+}
+
+/* Cat ------------------------------------------------------------------- */
+
+.home-cat,
+.home-bubble {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: none;
+}
+
+.home[data-scene='ready'] :is(.home-cat, .home-bubble) {
+    display: block;
+}
+
+.home-cat {
+    margin: 0;
+    border-radius: 40% 40% 20% 20%;
+}
+
+.home-bubble {
+    pointer-events: none;
+}
+
+.home-bubble span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: max-content;
+    max-width: 15rem;
+    margin-left: 0;
+    padding: 0.55rem 1rem;
+    border-radius: 1.4rem 1.4rem 1.4rem 0.3rem;
+    background: var(--peci);
+    color: var(--koko);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    transform-origin: 0 100%;
+}
+
+.home[data-tone='night'] .home-bubble span {
+    background: var(--koko);
+    color: var(--peci);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.home-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem var(--gutter);
+    color: var(--koko);
+    transition:
+        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        color 0.4s;
+}
+
+.home[data-tone='day'] .home-header {
+    color: var(--peci);
+}
+
+.home-header.is-away:not(:focus-within) {
+    transform: translateY(-110%);
+}
+
+.home-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.home-logo span {
+    color: inherit;
+}
+
+.home-header nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.25rem, 1.2vw, 1rem);
+}
+
+.home-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    font-weight: 650;
+    font-size: 0.95rem;
+}
+
+.home-link svg {
+    width: 1.2rem;
+}
+
+/* A stitched thread runs under the link on hover. */
+.home-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.6rem 0.45rem;
+    height: 3px;
+    background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 8px,
+        transparent 8px 12px
+    );
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home-link:is(:hover, :focus-visible)::after {
+    clip-path: inset(0);
+}
+
+/* Stops ------------------------------------------------------------------- */
+
+.stop {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    padding: 6.5rem var(--gutter) 3rem;
+}
+
+[data-stop] + [data-stop] {
+    margin-top: 70svh;
+}
+
+.home :is(h1, h2) {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    pointer-events: auto;
+}
+
+.home .letter {
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+.home h2 {
+    font-size: clamp(2.5rem, min(6vw, 10.5svh), 5.6rem);
+}
+
+.home .lead {
+    max-width: 24rem;
+    font-weight: 550;
+    text-wrap: pretty;
+}
+
+.stop-hero {
+    --ink: var(--peci);
+    flex-direction: column;
+    align-items: center;
+    color: var(--ink);
+}
+
+.stop-hero h1 {
+    max-width: min(100%, 15ch);
+    font-size: clamp(3.2rem, min(9.6vw, 17svh), 9.5rem);
+    line-height: 0.88;
+    text-align: center;
+}
+
+.hero-side {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    margin-top: clamp(1rem, 4vh, 3rem);
+}
+
+.hero-side .lead {
+    max-width: 19rem;
+}
+
+.hero-side .actions {
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.stop-side {
+    align-items: flex-start;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    width: min(100%, 36rem);
+}
+
+.stop-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+.stop-top .actions {
+    justify-content: center;
+}
+
+.stop-tall {
+    height: 330svh;
+}
+
+.stop-tall .stop {
+    position: sticky;
+    top: 0;
+}
+
+/* Buttons ------------------------------------------------------------------- */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0 1.7rem;
+    overflow: hidden;
+    border-radius: 1.1rem;
+    background: var(--peci);
+    color: var(--koko);
+    font-weight: 700;
+    white-space: nowrap;
+    isolation: isolate;
+}
+
+/* The sarung unrolls across the button. */
+.cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tenun) 0 50% / 28px var(--sarung);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: tenun 1.6s linear infinite paused;
+}
+
+.cta span {
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+        background 0.3s,
+        box-shadow 0.3s;
+}
+
+.cta:is(:hover, :focus-visible) {
+    color: var(--koko);
+}
+
+.cta:is(:hover, :focus-visible)::before {
+    clip-path: inset(0);
+    animation-play-state: running;
+}
+
+.cta:is(:hover, :focus-visible) span {
+    background: var(--sarung);
+    box-shadow: 0 0 0 0.5rem var(--sarung);
+}
+
+@keyframes tenun {
+    to {
+        background-position-x: 28px;
+    }
+}
+
+.cta.is-quiet {
+    background: var(--koko);
+    color: var(--peci);
+}
+
+.cta.is-quiet:is(:hover, :focus-visible) {
+    color: var(--koko);
+}
+
+.stop-side .cta,
+.cta.is-gold {
+    background: var(--thread);
+    color: var(--peci);
+}
+
+.stop-side .cta:is(:hover, :focus-visible),
+.cta.is-gold:is(:hover, :focus-visible) {
+    color: var(--koko);
+}
+
+/* Takaran --------------------------------------------------------------------- */
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.stepper button {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.2rem;
+    background: var(--koko);
+    color: var(--peci);
+    touch-action: manipulation;
+    transition: background 0.2s;
+}
+
+.stepper button:hover {
+    background: var(--thread);
+}
+
+.stepper button svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    stroke-width: 3.2;
+}
+
+.stepper output {
+    min-width: 2ch;
+    font-family: var(--display);
+    font-size: clamp(4.5rem, 8vw, 7rem);
+    line-height: 0.95;
+    text-align: center;
+    transform-origin: 50% 100%;
+}
+
+.result {
+    padding-left: 0.5rem;
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1;
+    color: #ffd98a;
+}
+
+/* Jenis ------------------------------------------------------------------------ */
+
+.niat {
+    max-width: 34rem;
+    font-size: 1.15rem;
+    font-weight: 550;
+    text-wrap: balance;
+}
+
+.niat strong {
+    color: var(--thread);
+}
+
+.ketupat {
+    font-family: var(--display);
+    font-size: clamp(1.15rem, 2vw, 1.75rem);
+    line-height: 1;
+}
+
+.home[data-scene='ready'] .ketupat {
+    position: fixed;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    border-radius: 50%;
+}
+
+.home[data-scene='ready'] .ketupat span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.7rem;
+    translate: -50% -50%;
+    transition:
+        background 0.25s,
+        color 0.25s;
+}
+
+.ketupat span {
+    background: var(--peci);
+}
+
+.ketupat:hover span {
+    color: var(--thread);
+}
+
+.ketupat[aria-pressed='true'] span {
+    background: var(--thread);
+    color: var(--peci);
+}
+
+/* Langkah ------------------------------------------------------------------------ */
+
+.steps {
+    display: grid;
+    gap: 1.4rem;
+    counter-reset: langkah;
+}
+
+.steps li {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr;
+    counter-increment: langkah;
+    opacity: 0.5;
+    transition: opacity 0.35s;
+}
+
+.steps li::before {
+    content: counter(langkah);
+    grid-row: span 2;
+    font-family: var(--display);
+    font-size: 3.4rem;
+    line-height: 0.85;
+    transition:
+        color 0.35s,
+        rotate 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.steps li.is-on {
+    opacity: 1;
+}
+
+.steps li.is-on::before {
+    color: var(--thread);
+    rotate: -9deg;
+}
+
+.steps h3 {
+    font-weight: 750;
+    font-size: 1.3rem;
+    line-height: 1.3;
+}
+
+/* Footer ---------------------------------------------------------------------------- */
+
+.home-footer {
+    position: relative;
+    /* Chromium culls the wrong end of a WebGL canvas behind a fully opaque box. */
+    opacity: 0.999;
+    margin-top: 6svh;
+    background: var(--peci);
+    color: var(--koko);
+}
+
+.home-footer::before {
+    content: '';
+    display: block;
+    height: 42px;
+    background: var(--tenun) 50% 50% / 42px var(--sarung);
+    border-block: 3px solid var(--thread);
+}
+
+.home-footer > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 4rem;
+    justify-content: space-between;
+    padding: 2.5rem var(--gutter);
+}
+
+.home-footer p {
+    max-width: 26rem;
+}
+
+.home-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    max-width: 30rem;
+}
+
+.home-footer a {
+    padding: 0.5rem 0;
+    font-weight: 650;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.25s;
+}
+
+.home-footer a:hover {
+    text-decoration-color: var(--thread);
+}
+
+/* Without WebGL each stop paints its own sky. ----------------------------------------- */
+
+.flat-cat {
+    display: none;
+}
+
+.home[data-scene='flat'] {
+    & .home-sound {
+        display: none;
+    }
+
+    & .flat-cat {
+        display: block;
+        height: 38svh;
+        margin-top: auto;
+    }
+
+    & [data-stop] {
+        margin-top: 0;
+    }
+
+    & #takaran {
+        background: #9c3420;
+    }
+
+    & #jenis {
+        background: #123a2b;
+    }
+
+    & #tiket {
+        height: auto;
+        background: #0d1a14;
+    }
+
+    & #masjid {
+        background: var(--sarung);
+    }
+
+    & .home-footer {
+        margin-top: 0;
+    }
+
+    & .ketupat-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    & .ketupat span {
+        display: block;
+        padding: 1rem 1.3rem;
+        border-radius: 1rem;
+    }
+
+    & .steps li {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .home {
+        font-size: 1rem;
+    }
+
+    .stop {
+        padding-top: 5.5rem;
+    }
+
+    .home-link.is-wide {
+        display: none;
+    }
+
+    .hero-side {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.1rem;
+        text-align: center;
+    }
+
+    .hero-side .actions {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .cta {
+        min-height: 3.1rem;
+        padding: 0 1.15rem;
+        font-size: 0.95rem;
+    }
+
+    .stop-side {
+        align-items: flex-start;
+    }
+
+    .panel {
+        gap: 0.8rem;
+    }
+
+    .steps {
+        gap: 0.8rem;
+    }
+
+    .steps li {
+        grid-template-columns: 2.8rem 1fr;
+        line-height: 1.4;
+    }
+
+    .steps li::before {
+        font-size: 2.6rem;
+    }
+
+    .home[data-scene='ready'] .steps li:not(.is-on) {
+        align-items: center;
+
+        /* Only the current step shows its detail; the rest stay for screen readers. */
+        & p {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        &::before {
+            grid-row: auto;
+        }
+    }
+
+    .stepper button {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
+
+    .niat {
+        font-size: 1.05rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home *,
+    .home *::before,
+    .home *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}

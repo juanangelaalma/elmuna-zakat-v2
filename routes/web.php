@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\ZakatPreRegistrationServiceInterface;
 use App\Http\Controllers\{PurchaseController, RiceItemController, DashboardController, ExpenseController};
 use App\Http\Controllers\PreRegistrationController;
 use App\Http\Controllers\PublicPreRegistrationController;
@@ -11,8 +12,9 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\DefaultValueController;
 
-Route::get('/', function () {
+Route::get('/', function (ZakatPreRegistrationServiceInterface $service) {
     return Inertia::render('welcome', [
+        'calculator' => $service->getCalculatorConfig(),
         'canRegister' => Features::enabled(Features::registration()),
     ]);
 })->name('home');
