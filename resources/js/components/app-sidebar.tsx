@@ -8,9 +8,13 @@ import {
 } from '@/components/ui/sidebar';
 import { navigation, settings } from '@/lib/admin-navigation';
 import { dashboard } from '@/routes';
-import { Link } from '@inertiajs/react';
+import type { SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { FileText } from 'lucide-react';
 
 export function AppSidebar() {
+    const { auth } = usePage<SharedData>().props;
+
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="h-[72px] shrink-0 justify-center px-7 group-data-[collapsible=icon]:px-0">
@@ -29,7 +33,20 @@ export function AppSidebar() {
                 ))}
             </SidebarContent>
             <SidebarFooter className="border-t px-0 py-4">
-                <NavMain items={[settings]} />
+                <NavMain
+                    items={
+                        auth.user?.can_manage_zakat_information
+                            ? [
+                                  {
+                                      title: 'Informasi Zakat',
+                                      href: '/pengaturan-informasi-zakat',
+                                      icon: FileText,
+                                  },
+                                  settings,
+                              ]
+                            : [settings]
+                    }
+                />
             </SidebarFooter>
         </Sidebar>
     );

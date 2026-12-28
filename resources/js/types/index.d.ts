@@ -46,6 +46,7 @@ export interface User {
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    can_manage_zakat_information?: boolean;
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;

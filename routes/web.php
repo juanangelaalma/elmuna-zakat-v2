@@ -4,6 +4,7 @@ use App\Http\Controllers\{PurchaseController, RiceItemController, DashboardContr
 use App\Http\Controllers\PreRegistrationController;
 use App\Http\Controllers\PublicPreRegistrationController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ZakatInformationController;
 use App\Http\Controllers\ZakatLiveDashboardController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -15,6 +16,8 @@ Route::get('/', function () {
         'canRegister' => Features::enabled(Features::registration()),
     ]);
 })->name('home');
+
+Route::get('/informasi-zakat', [ZakatInformationController::class, 'show'])->name('zakat-information.show');
 
 // Public live dashboard — no auth required
 Route::get('/zakat-live', [ZakatLiveDashboardController::class, 'index'])->name('zakat-live');
@@ -41,6 +44,11 @@ Route::get('/transactions/{id}/receipt', [TransactionController::class, 'receipt
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('can:manage-zakat-information')->group(function () {
+        Route::get('pengaturan-informasi-zakat', [ZakatInformationController::class, 'edit'])->name('zakat-information.edit');
+        Route::put('pengaturan-informasi-zakat', [ZakatInformationController::class, 'update'])->name('zakat-information.update');
+    });
 
     Route::resource('expenses', ExpenseController::class);
 

@@ -187,6 +187,9 @@ export default function WelcomeNew({ canRegister = true }: { canRegister?: boole
                                             Cek Status &amp; Tiket QR
                                         </motion.button>
                                     </Link>
+                                    <Link href="/informasi-zakat" className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary hover:bg-accent">
+                                        Informasi Zakat Ramadan
+                                    </Link>
                                     {auth.user ? (
                                         <Link href={dashboard()}>
                                             <motion.button
