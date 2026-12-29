@@ -550,21 +550,25 @@ class TransactionRepository implements TransactionRepositoryInterface
             ->orderBy('purchase_rices.created_at', 'desc')
             ->get();
 
-        $needed    = $riceSale->quantity;
-        $allocated = 0;
+        $remainingHundredths = (int) round($riceSale->quantity * 100);
 
         foreach ($availablePurchaseRices as $pr) {
-            if ($allocated >= $needed) break;
+            if ($remainingHundredths <= 0) {
+                break;
+            }
 
-            $chunk = min($needed - $allocated, $pr->remaining_quantity);
+            $chunk = min($remainingHundredths, (int) round($pr->remaining_quantity * 100));
+            if ($chunk === 0) {
+                continue;
+            }
 
             PurchaseRiceAllocation::create([
                 'purchase_rice_id' => $pr->id,
                 'rice_sales_id'    => $riceSale->id,
-                'quantity'         => $chunk,
+                'quantity'         => $chunk / 100,
             ]);
 
-            $allocated += $chunk;
+            $remainingHundredths -= $chunk;
         }
     }
 }

@@ -48,9 +48,9 @@ class PurchaseRiceRepository implements PurchaseRiceRepositoryInterface
             ->get();
     }
 
-    public function getTotalAvailablePurchaseRices(): int
+    public function getTotalAvailablePurchaseRices(): float
     {
-        return $this->getAvailablePurchaseRices()->sum('remaining_quantity');
+        return round($this->getAvailablePurchaseRices()->sum('remaining_quantity'), 2);
     }
 
     public function decrementPurchaseRiceQuantity(PurchaseRice $purchaseRice, $riceSale, $quantity): void

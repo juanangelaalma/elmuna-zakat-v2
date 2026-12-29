@@ -48,30 +48,30 @@ class PurchaseRiceService implements PurchaseRiceServiceInterface
 
     public function allocatePurchaseRiceToRiceSale($riceSale)
     {
-        $allocatedQuantity = 0;
-        $neededQuantity = $riceSale->quantity;
+        $remainingHundredths = (int) round($riceSale->quantity * 100);
 
         $availablePurchaseRices = $this->repository->getAvailablePurchaseRices();
 
         foreach($availablePurchaseRices as $purchaseRice) {
-            if ($allocatedQuantity >= $neededQuantity) {
+            if ($remainingHundredths <= 0) {
                 break;
             }
 
-            $remainingQuantity = $purchaseRice->remaining_quantity;
-            $allocationQuantity = min($neededQuantity - $allocatedQuantity, $remainingQuantity);
+            $allocation = min($remainingHundredths, (int) round($purchaseRice->remaining_quantity * 100));
+            if ($allocation === 0) {
+                continue;
+            }
 
-            $this->repository->decrementPurchaseRiceQuantity($purchaseRice, $riceSale, $allocationQuantity);
-
-            $allocatedQuantity += $allocationQuantity;
+            $this->repository->decrementPurchaseRiceQuantity($purchaseRice, $riceSale, $allocation / 100);
+            $remainingHundredths -= $allocation;
         }
 
-        if ($allocatedQuantity < $neededQuantity) {
+        if ($remainingHundredths > 0) {
             throw new \Exception('Stok tidak cukup untuk memenuhi transaksi.');
         }
     }
 
-    public function getTotalStocks(): int
+    public function getTotalStocks(): float
     {
         return $this->repository->getTotalAvailablePurchaseRices();
     }

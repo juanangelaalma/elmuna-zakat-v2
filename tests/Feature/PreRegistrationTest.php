@@ -279,7 +279,7 @@ test('amil payment confirmation converts pre-registration atomically, allocates 
     PurchaseRice::create([
         'rice_item_id' => $riceItem->id,
         'date' => now()->toDateString(),
-        'quantity' => 20,
+        'quantity' => 20.25,
         'price_per_kg' => 16000,
         'is_visible' => true,
         'created_by' => $amil->id,
@@ -322,6 +322,11 @@ test('amil payment confirmation converts pre-registration atomically, allocates 
     expect((float) RiceSale::sum('quantity'))->toBe(5.0);
     expect((float) RiceSale::sum('amount'))->toBe(80000.0);
     expect((float) PurchaseRiceAllocation::sum('quantity'))->toBe(5.0);
+
+    $this->get(route('purchases'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('purchases/purchases')
+        ->where('totalStocks', 15.25)
+        ->where('visibleAvailableStock', 15.25));
 
     // WhatsApp job dispatched once
     Bus::assertDispatchedTimes(SendWhatsAppNotification::class, 1);
@@ -403,4 +408,47 @@ test('existing walk-in transaction creation remains fully supported', function (
     $response->assertRedirect(route('transactionDetail', $transaction->id));
     expect(ZakatPreRegistration::count())->toBe(0);
     Bus::assertDispatchedTimes(SendWhatsAppNotification::class, 1);
+});
+
+test('a rice sale can consume the exact fractional stock left across two batches', function () {
+    Bus::fake();
+
+    $amil = User::factory()->create();
+    $riceItem = RiceItem::create(['name' => 'Beras Cianjur', 'unit' => 'kg']);
+    foreach ([0.1, 0.7] as $index => $quantity) {
+        PurchaseRice::create([
+            'rice_item_id' => $riceItem->id,
+            'date' => now()->subDays(2 - $index)->toDateString(),
+            'quantity' => $quantity,
+            'price_per_kg' => 16000,
+            'is_visible' => true,
+            'created_by' => $amil->id,
+        ]);
+    }
+
+    $payload = [
+        'date' => now()->toDateString(),
+        'customer' => 'Walk-in Muzakki',
+        'address' => 'Sebelah Masjid',
+        'wa_number' => null,
+        'officer_name' => $amil->name,
+        'items' => [[
+            'customer' => 'Walk-in Muzakki',
+            'item_type' => TransactionItemType::RICE_SALES,
+            'detail' => ['quantity' => 0.81, 'amount' => 12960],
+        ]],
+    ];
+
+    $this->actingAs($amil)->withoutExceptionHandling();
+    expect(fn () => $this->post('/transactions/store', $payload))
+        ->toThrow(Exception::class, 'Stok tidak cukup untuk memenuhi transaksi.');
+    $this->assertDatabaseEmpty('purchase_rice_allocations');
+
+    $payload['items'][0]['detail'] = ['quantity' => 0.8, 'amount' => 12800];
+    $response = $this->post('/transactions/store', $payload);
+    $response->assertRedirectToRoute('transactionDetail', Transaction::sole()->id);
+
+    $sale = RiceSale::sole();
+    expect(PurchaseRiceAllocation::where('rice_sales_id', $sale->id)->orderBy('quantity')->pluck('quantity')->map(fn ($quantity) => (float) $quantity)->all())
+        ->toBe([0.1, 0.7]);
 });
