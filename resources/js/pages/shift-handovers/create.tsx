@@ -170,7 +170,7 @@ export default function ShiftHandoverCreate() {
                                 </div>
 
                                 <div className="rounded-md border">
-                                    <div className="flex items-center p-3 border-b bg-muted/50">
+                                    <div data-zaki-stop="handover-items" className="flex items-center p-3 border-b bg-muted/50">
                                         <Checkbox
                                             id="select-all"
                                             checked={data.transaction_ids.length === unsettledTransactions.length && unsettledTransactions.length > 0}
@@ -224,7 +224,7 @@ export default function ShiftHandoverCreate() {
                                 </div>
                             </div>
 
-                            <div className="mt-6 ml-auto w-full rounded-xl border bg-muted/40 p-4 md:w-1/2 lg:w-1/3">
+                            <div data-zaki-stop="handover-totals" className="mt-6 ml-auto w-full rounded-xl border bg-muted/40 p-4 md:w-1/2 lg:w-1/3">
                                 <div className="mb-3 flex items-center justify-between">
                                     <h3 className="text-sm font-semibold text-muted-foreground">
                                         Estimasi Total Serah Terima

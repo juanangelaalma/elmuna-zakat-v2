@@ -226,7 +226,10 @@ export default function TransactionCreate() {
                                 />
                             </div>
 
-                            <div className="mt-6 mr-0 ml-auto w-full rounded-xl border bg-muted/40 p-4 md:w-1/2 lg:w-1/3">
+                            <div
+                                data-zaki-stop="transaction-totals"
+                                className="mt-6 mr-0 ml-auto w-full rounded-xl border bg-muted/40 p-4 md:w-1/2 lg:w-1/3"
+                            >
                                 <div className="mb-3 flex items-center justify-between">
                                     <h3 className="text-sm font-semibold text-muted-foreground">
                                         Ringkasan Transaksi

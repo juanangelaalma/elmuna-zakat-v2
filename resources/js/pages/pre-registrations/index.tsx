@@ -174,6 +174,7 @@ export default function PreRegistrationIndex() {
                     <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex flex-wrap items-center gap-2">
                             <form
+                                data-zaki-stop="ticket-code"
                                 onSubmit={handleQuickLookupSubmit}
                                 className="flex items-center gap-2"
                             >
@@ -197,6 +198,7 @@ export default function PreRegistrationIndex() {
                             <Button
                                 type="button"
                                 onClick={() => setScannerOpen(true)}
+                                data-zaki-stop="ticket-qr"
                                 className="h-10 shrink-0 gap-1.5"
                             >
                                 <QrCode className="h-4 w-4" />

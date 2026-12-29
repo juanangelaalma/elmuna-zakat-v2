@@ -1,26 +1,11 @@
 import * as THREE from 'three';
+import { CLIPS, COLUMNS, ROWS } from './cat-sprite';
 
-const COLUMNS = 10;
-const ROWS = 8;
 const HEIGHT = 3.5;
 const WIDTH = (HEIGHT * 384) / 416;
 /** Empty strip below the paws, as a share of the frame. */
 const FOOT = 7 / 208;
 
-/** First frame and frame seconds of each clip in kucing.webp. */
-const CLIPS = {
-    idle: { from: 0, times: [1.7, 0.1, 0.09, 0.13, 0.09, 0.1, 0.9] },
-    wave: { from: 23, times: [0.14, 0.13, 0.24, 0.13], loops: 3 },
-    jump: { from: 27, times: [0.09, 0.1, 0.22, 0.12, 0.14] },
-    sad: { from: 32, times: [0.1, 0.1, 0.1, 0.16, 0.5, 0.16, 0.12, 0.2] },
-    salam: { from: 40, times: [0.12, 0.14, 0.3, 0.9, 0.2, 0.14] },
-    count: {
-        from: 46,
-        times: [0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
-        loops: 2,
-    },
-    think: { from: 52, times: [0.12, 0.3, 0.5, 0.5, 0.3, 0.12] },
-} as const;
 const RUN_RIGHT = 7;
 const RUN_LEFT = 15;
 const LOOK = 58;

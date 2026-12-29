@@ -322,6 +322,22 @@ body:has(.admin-main, .admin-auth) [data-slot='button'] {
 body:has(.admin-main, .admin-auth) [data-slot='button']:active {
     transform: scale(0.97);
 }
+@media (prefers-reduced-motion: no-preference) {
+    .zaki-float {
+        animation: zaki-float 3.2s ease-in-out infinite;
+    }
+    .zaki-heart {
+        animation: zaki-heart 1s ease-out both;
+    }
+}
+@keyframes zaki-float {
+    50% { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes zaki-heart {
+    from { opacity: 0; transform: translateY(12px) scale(.6); }
+    30% { opacity: 1; }
+    to { opacity: 0; transform: translateY(-10px) rotate(12deg); }
+}
 @media (prefers-reduced-motion: reduce) {
     body:has(.admin-main, .admin-auth) *,
     body:has(.admin-main, .admin-auth) *::before,

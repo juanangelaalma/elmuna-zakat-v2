@@ -7,6 +7,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { ZakiHelp } from '@/components/zaki-help';
 import { useAppearance } from '@/hooks/use-appearance';
 import { shortcuts } from '@/lib/admin-navigation';
 import { type BreadcrumbItem } from '@/types';
@@ -115,6 +116,7 @@ export function AppSidebarHeader({
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             <MenuSearch />
+            <ZakiHelp />
             <button
                 className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-primary"
                 aria-label="Ganti tema"

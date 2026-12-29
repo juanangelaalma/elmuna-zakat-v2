@@ -54,6 +54,7 @@ const TransactionItemDialog = ({
         >
             <DialogTrigger asChild>
                 <Button
+                    data-zaki-stop="add-item"
                     onClick={() => setOpen(true)}
                     variant="outline"
                     className="h-12"
