@@ -525,8 +525,11 @@ export default function Welcome({
                         ) : (
                             <VolumeX aria-hidden="true" />
                         )}
-                        <span className="home-link-label">Suara</span>
+                        <span className="max-lg:sr-only">Suara</span>
                     </button>
+                    <Link href="/meet-zaki" className="home-link">
+                        Meet Zaki
+                    </Link>
                     <Link href="/informasi-zakat" className="home-link is-wide">
                         Informasi zakat
                     </Link>
@@ -716,6 +719,7 @@ export default function Welcome({
                         <Link href="/daftar-zakat">Daftar zakat</Link>
                         <Link href="/daftar-zakat/cek-status">Cek status</Link>
                         <Link href="/informasi-zakat">Informasi zakat</Link>
+                        <Link href="/meet-zaki">Meet Zaki</Link>
                         <a href="/zakat-live">Zakat Live</a>
                         {auth.user ? (
                             <Link href={dashboard()}>Dashboard</Link>

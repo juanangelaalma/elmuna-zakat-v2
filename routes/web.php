@@ -19,6 +19,7 @@ Route::get('/', function (ZakatPreRegistrationServiceInterface $service) {
     ]);
 })->name('home');
 
+Route::inertia('/meet-zaki', 'meet-zaki')->name('meet-zaki');
 Route::get('/informasi-zakat', [ZakatInformationController::class, 'show'])->name('zakat-information.show');
 
 // Public live dashboard — no auth required

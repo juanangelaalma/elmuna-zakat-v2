@@ -160,10 +160,11 @@ export interface WorldFrame {
 export function createWorld(
     canvas: HTMLCanvasElement,
     options: {
-        modules: boolean[][];
+        modules?: boolean[][];
+        portrait?: boolean;
         reduced: boolean;
         onReady: () => void;
-        onFrame: (frame: WorldFrame) => void;
+        onFrame?: (frame: WorldFrame) => void;
     },
 ) {
     // The palette is authored in display colours, so skip linear conversion.
@@ -278,7 +279,7 @@ export function createWorld(
         bowlAt: basketAt,
         ticketAt,
         ticketSize,
-        modules: options.modules,
+        modules: options.modules ?? [[true]],
         masjidAt,
         masjidScale,
         masjidCurves: masjid.curves,
@@ -322,7 +323,7 @@ export function createWorld(
     // State -------------------------------------------------------------------
     const goal = { p: 0, fill: 0, gather: 0, stamp: 0, scan: 0 };
     let p = 0;
-    let catX = -14;
+    let catX = options.portrait ? 0 : -14;
     let hop = 0;
     let picked = 0;
     let reach = false;
@@ -379,6 +380,17 @@ export function createWorld(
                   z: f.z * (1 + squeeze * 0.22),
                   y: f.y + squeeze * 1.9,
               }));
+        if (options.portrait) {
+            const compact = window.innerWidth < 800;
+            const z = compact ? 8.7 : Math.max(9, 10 / aspect);
+            frames = [...frames];
+            frames[0] = {
+                x: compact ? 0 : z * aspect * 0.145,
+                y: compact ? 1.95 : 1.65,
+                z,
+                cat: 0,
+            };
+        }
         renderer.setPixelRatio(
             Math.min(window.devicePixelRatio, small ? 2 : 1.75),
         );
@@ -484,7 +496,11 @@ export function createWorld(
         const [ax, ay] = (narrow < 1 && TALL_MOON[i]) || ma.sun;
         const [bx, by] = (narrow < 1 && TALL_MOON[i + 1]) || mb.sun;
         sky.uSun.value.set(
-            mix(ax, bx, t),
+            options.portrait
+                ? window.innerWidth < 800
+                    ? 0
+                    : -0.46
+                : mix(ax, bx, t),
             mix(ay, by, i === 2 ? t * t : t) - setting,
             mix(ma.sun[2], mb.sun[2], t) * narrow,
         );
@@ -693,7 +709,7 @@ export function createWorld(
         cloth.update(drift, camX);
         grains.update(drift);
         renderer.render(scene, camera);
-        options.onFrame({
+        options.onFrame?.({
             running: Math.abs(speed) > 1.3,
             cat: head,
             ketupat: anchors,
